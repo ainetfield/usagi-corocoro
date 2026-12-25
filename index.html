@@ -7,12 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="うさぎ大掃除">
-  <meta name="description" content="ぴょんぴょん跳ねるうさぎのうんちや盲腸便を爽快にお掃除して、コインでお部屋デコ＆うさぎをお迎えするブラウザゲーム！">
-  <title>うさぎのころころ大掃除！</title>
+  <meta name="description" content="ぴょんぴょん跳ねるうさぎのうんち・盲腸便・おしっこを爽快にお掃除して、柱ガジガジを止めながらコインでお部屋デコ＆うさぎをお迎えするブラウザゲーム！">
+  <title>うさぎのころころ大掃除！ Ver 2.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
-    /* 全体のフォントと基本設定 */
     * {
       box-sizing: border-box;
       user-select: none;
@@ -34,7 +33,6 @@
       flex-direction: column;
     }
 
-    /* パステルカラーのカスタム背景（木目調フローリング風） */
     .room-wrapper {
       position: relative;
       flex: 1;
@@ -44,7 +42,6 @@
       box-shadow: inset 0 0 40px rgba(139, 90, 43, 0.15);
     }
 
-    /* 危険警告時の赤い枠点滅 */
     @keyframes dangerPulse {
       0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 99, 132, 0); }
       50% { box-shadow: inset 0 0 36px 10px rgba(255, 82, 110, 0.55); }
@@ -53,7 +50,6 @@
       animation: dangerPulse 0.9s infinite ease-in-out;
     }
 
-    /* フィーバー時の虹色キラキラ枠 */
     @keyframes feverPulse {
       0%, 100% { box-shadow: inset 0 0 28px 6px rgba(255, 215, 0, 0.45); }
       50% { box-shadow: inset 0 0 40px 10px rgba(255, 140, 180, 0.55); }
@@ -62,7 +58,6 @@
       animation: feverPulse 0.6s infinite ease-in-out;
     }
 
-    /* キャンバスを親要素いっぱいに広げる */
     #gameCanvas {
       display: block;
       width: 100%;
@@ -70,15 +65,13 @@
       cursor: none;
     }
 
-    /* グラスモーフィズム風カード */
     .glass-card {
-      background: rgba(255, 253, 249, 0.88);
+      background: rgba(255, 253, 249, 0.9);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 4px solid rgba(243, 213, 181, 0.95);
     }
 
-    /* ポップなボタンデザイン */
     .pop-btn {
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
       box-shadow: 0 4px 0 rgba(139, 90, 43, 0.25);
@@ -92,14 +85,12 @@
       box-shadow: 0 1px 0 rgba(139, 90, 43, 0.25);
     }
 
-    /* モード・タブ選択 */
     .mode-btn.active, .shop-tab.active, .time-btn.active {
       background-color: #FF8FAB;
       color: #ffffff;
       box-shadow: 0 3px 0 #E06D8A;
     }
 
-    /* モーダルのアニメーション */
     @keyframes popIn {
       0% { transform: scale(0.88); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
@@ -108,7 +99,6 @@
       animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    /* バッジの揺れ */
     @keyframes wobble {
       0%, 100% { transform: rotate(-2deg); }
       50% { transform: rotate(2deg); }
@@ -117,7 +107,6 @@
       animation: wobble 2s infinite ease-in-out;
     }
 
-    /* カスタムスクロールバー */
     .nice-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -147,29 +136,27 @@
         <span id="coinDisplay" class="text-sm sm:text-base font-extrabold text-[#C96B16] tabular-nums">0</span>
       </div>
 
-      <div id="comboBadge" class="hidden bg-[#FFF3B0] border-2 border-[#FFD166] rounded-2xl px-2 py-1 items-center gap-1 shadow-sm transition-transform">
+      <div id="comboBadge" class="hidden bg-[#FFF3B0] border-2 border-[#FFD166] rounded-2xl px-2 py-1 items-center gap-1 shadow-sm">
         <span id="comboCount" class="text-sm sm:text-base font-extrabold text-[#D97706]">0</span>
         <span class="text-[10px] sm:text-xs font-bold text-[#9A5B13]">コンボ!</span>
       </div>
     </div>
 
-    <!-- 中央：タイマーとお掃除ゲージ -->
+    <!-- 中央：タイマー＆お掃除ゲージ -->
     <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-center min-w-[140px]">
-      <!-- タイマー（チャレンジモード用） -->
       <div id="timerBox" class="bg-[#E0F7F0] border-2 border-[#9ADBC5] rounded-2xl px-2.5 py-1 flex items-center gap-1">
-        <button id="openShopFromResultBtn" class="pop-btn w-full bg-[#FFE066] hover:bg-[#FFD43B] text-[#6E4E37] font-extrabold text-xs sm:text-sm py-2 rounded-2xl border-b-4 border-[#E0B000] mb-2">
-          🛍️ コインでショップ＆デコを見る
-        </button>
-        <div class="flex gap-2">
-          <button id="copyResultBtn" class="pop-btn flex-1 bg-[#E0F7F0] hover:bg-[#CCF0E5] text-[#2D6A4F] border-2 border-[#9ADBC5] font-extrabold text-xs py-2 rounded-2xl">
-            📋 結果をコピー
-          </button>
-          <button id="shareXBtn" class="pop-btn flex-1 bg-[#2B3A67] hover:bg-[#1F2A4C] text-white font-extrabold text-xs py-2 rounded-2xl border-b-2 border-[#151C36]">
-            𝕏 シェアする
-          </button>
+        <span class="text-xs">⏱️</span>
+        <span id="timerDisplay" class="text-sm sm:text-base font-extrabold text-[#2D6A4F] tabular-nums">60</span>
+        <span class="text-[10px] font-bold text-[#2D6A4F]">秒</span>
+      </div>
+
+      <div class="flex-1 max-w-[160px] flex flex-col gap-0.5">
+        <div class="flex justify-between text-[10px] font-extrabold text-[#8B6B58] px-1">
+          <span>汚れ</span>
+          <span id="poopCountDisplay" class="tabular-nums">0 / 25</span>
         </div>
-        <div id="shareToast" class="hidden mt-2 text-[11px] font-extrabold text-[#2D6A4F] bg-[#E0F7F0] border border-[#9ADBC5] rounded-xl py-1 px-2">
-          クリップボードにコピーしました！
+        <div class="w-full h-3 bg-[#F2E2D2] rounded-full overflow-hidden border border-[#E6CCB2]">
+          <div id="dirtBar" class="h-full bg-[#74C69D] transition-all duration-200 rounded-full" style="width: 0%"></div>
         </div>
       </div>
     </div>
@@ -180,7 +167,7 @@
         <span id="timeIcon">☀️</span>
         <span id="timeLabel">朝</span>
       </div>
-      <button id="soundToggleBtn" class="pop-btn bg-[#FFF4E0] border-2 border-[#E6CCB2] rounded-xl px-2.5 py-1.5 text-sm font-bold flex items-center gap-1" title="効果音 ON/OFF">
+      <button id="soundToggleBtn" class="pop-btn bg-[#FFF4E0] border-2 border-[#E6CCB2] rounded-xl px-2.5 py-1.5 text-sm font-bold flex items-center gap-1" title="効果音・BGM ON/OFF">
         <span id="soundIcon">🔊</span>
       </button>
       <button id="resetBtn" class="pop-btn bg-[#FDE2E4] border-2 border-[#F7B2B7] rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#8A3B46]" title="タイトルへ戻る">
@@ -207,13 +194,13 @@
     <div id="startOverlay" class="absolute inset-0 bg-[#FFF8EE]/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-30">
       <div class="modal-card glass-card rounded-3xl p-4 sm:p-6 max-w-md w-full text-center shadow-xl max-h-[92dvh] overflow-y-auto nice-scroll">
         <div class="wobble inline-block bg-[#FFE5EC] text-[#C94A6A] font-extrabold text-[11px] px-3 py-1 rounded-full mb-1.5 border border-[#FFB3C6]">
-          パステルお掃除アクション
+          Ver 2.1 リアルうさぎ生活アップデート
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-[#5C4033] mb-1 leading-tight">
           🐰 うさぎのころころ大掃除！
         </h1>
         <p class="text-xs text-[#8B6B58] mb-3 font-medium">
-          ぴょんぴょん跳ねるウサギのうんちをクリック＆なぞって<br>ピカピカに掃除してコインを集めよう！
+          うんち・盲腸便・おしっこをピカピカにお掃除！<br>柱ガジガジもタップで止めておもちゃをあげよう♪
         </p>
 
         <!-- ハイスコア＆コイン＆累計掃除数 -->
@@ -253,22 +240,27 @@
           </div>
         </div>
 
-        <!-- アイテム紹介 -->
-        <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-[#6E4E37] mb-3.5">
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1.5">
-            <div class="text-base">💩✨</div>
-            <div>黄金うんち</div>
-            <div class="text-[#C97A00] text-[9px]">+10コイン</div>
+        <!-- ギミック紹介 -->
+        <div class="grid grid-cols-4 gap-1 text-[10px] font-bold text-[#6E4E37] mb-3.5">
+          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
+            <div class="text-sm">💩✨</div>
+            <div>黄金</div>
+            <div class="text-[#C97A00] text-[9px]">+10🥕</div>
           </div>
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1.5">
-            <div class="text-base">🥕</div>
-            <div>にんじん</div>
-            <div class="text-[#E06D3B] text-[9px]">ペースダウン</div>
+          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
+            <div class="text-sm">🍇</div>
+            <div>盲腸便</div>
+            <div class="text-[#2D6A4F] text-[9px]">こする!</div>
           </div>
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1.5">
-            <div class="text-base">🤖</div>
-            <div>お掃除ロボ</div>
-            <div class="text-[#2D6A4F] text-[9px]">吸引フィーバー</div>
+          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
+            <div class="text-sm">💧</div>
+            <div>おしっこ</div>
+            <div class="text-[#2B7A9E] text-[9px]">拭く!</div>
+          </div>
+          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
+            <div class="text-sm">🪵</div>
+            <div>ガジガジ</div>
+            <div class="text-[#C94A6A] text-[9px]">止める!</div>
           </div>
         </div>
 
@@ -276,10 +268,9 @@
           お掃除スタート！
         </button>
 
-        <!-- ショップ＆図鑑ボタン -->
         <button id="openShopFromTitleBtn" class="pop-btn w-full bg-[#FFE066] hover:bg-[#FFD43B] text-[#6E4E37] font-extrabold text-sm py-2.5 rounded-2xl border-b-4 border-[#E0B000] flex items-center justify-center gap-1.5">
           <span>🛍️</span>
-          <span>ショップ＆お部屋デコ・うさぎ図鑑</span>
+          <span>ショップ＆道具・お部屋テーマ・図鑑</span>
         </button>
       </div>
     </div>
@@ -331,20 +322,30 @@
             もう一回あそぶ！
           </button>
         </div>
-        <button id="openShopFromResultBtn" class="pop-btn w-full bg-[#FFE066] hover:bg-[#FFD43B] text-[#6E4E37] font-extrabold text-xs sm:text-sm py-2 rounded-2xl border-b-4 border-[#E0B000]">
+        <button id="openShopFromResultBtn" class="pop-btn w-full bg-[#FFE066] hover:bg-[#FFD43B] text-[#6E4E37] font-extrabold text-xs sm:text-sm py-2 rounded-2xl border-b-4 border-[#E0B000] mb-2">
           🛍️ コインでショップ＆デコを見る
         </button>
+        <div class="flex gap-2">
+          <button id="copyResultBtn" class="pop-btn flex-1 bg-[#E0F7F0] hover:bg-[#CCF0E5] text-[#2D6A4F] border-2 border-[#9ADBC5] font-extrabold text-xs py-2 rounded-2xl">
+            📋 結果をコピー
+          </button>
+          <button id="shareXBtn" class="pop-btn flex-1 bg-[#2B3A67] hover:bg-[#1F2A4C] text-white font-extrabold text-xs py-2 rounded-2xl border-b-2 border-[#151C36]">
+            𝕏 シェアする
+          </button>
+        </div>
+        <div id="shareToast" class="hidden mt-2 text-[11px] font-extrabold text-[#2D6A4F] bg-[#E0F7F0] border border-[#9ADBC5] rounded-xl py-1 px-2">
+          クリップボードにコピーしました！
+        </div>
       </div>
     </div>
 
     <!-- ===== ショップ＆お部屋デコ・うさぎ図鑑モーダル ===== -->
     <div id="shopOverlay" class="hidden absolute inset-0 bg-[#FFF8EE]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-40">
       <div class="modal-card glass-card rounded-3xl p-4 sm:p-5 max-w-lg w-full shadow-2xl flex flex-col max-h-[90dvh]">
-        <!-- ヘッダー -->
         <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-[#5C4033]">🛍️ ショップ＆うさぎ図鑑</h2>
-            <p class="text-[11px] font-bold text-[#8B6B58]">お部屋を可愛くデコって新種うさぎをお迎えしよう！</p>
+            <p class="text-[11px] font-bold text-[#8B6B58]">お掃除道具やお部屋テーマを着せ替えよう！</p>
           </div>
           <div class="flex items-center gap-2">
             <div class="bg-[#FFF4E0] border-2 border-[#FFD166] rounded-full px-3 py-1 flex items-center gap-1">
@@ -357,25 +358,29 @@
           </div>
         </div>
 
-        <!-- タブ -->
-        <div class="flex bg-[#F2E2D2] p-1 rounded-2xl mb-3 gap-1">
-          <button data-tab="rugs" class="shop-tab active flex-1 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6E4E37] transition-all">
+        <!-- タブ（5カテゴリ） -->
+        <div class="flex flex-wrap bg-[#F2E2D2] p-1 rounded-2xl mb-3 gap-1">
+          <button data-tab="tools" class="shop-tab active flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
+            🧹 道具
+          </button>
+          <button data-tab="themes" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
+            🏡 床
+          </button>
+          <button data-tab="rugs" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
             🧶 ラグ
           </button>
-          <button data-tab="furniture" class="shop-tab flex-1 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6E4E37] transition-all">
-            🪑 家具デコ
+          <button data-tab="furniture" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
+            🪑 家具
           </button>
-          <button data-tab="bunnies" class="shop-tab flex-1 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6E4E37] transition-all">
-            🐰 うさぎ図鑑
+          <button data-tab="bunnies" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
+            🐰 図鑑
           </button>
         </div>
 
-        <!-- コンテンツリスト -->
         <div id="shopItemsContainer" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1">
           <!-- JSで動的生成 -->
         </div>
 
-        <!-- トースト通知エリア -->
         <div id="shopToast" class="hidden mt-2 text-center text-xs font-extrabold py-1.5 px-3 rounded-xl bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]">
           購入しました！
         </div>
@@ -386,11 +391,13 @@
   <script>
     /**
      * ============================================================
-     *  うさぎのころころ大掃除！ - ゲームエンジン（Step 1 アップデート版）
+     *  うさぎのころころ大掃除！ Ver 2.1（完全単一ファイル版）
+     *  - おしっこ拭き取りギミック / 柱ガジガジ防止ギミック
+     *  - お掃除道具スキン / お部屋床テーマ / 家具デコ増量
+     *  - 盲腸便ギミック / オルゴールBGM / ショップ＆図鑑 / シェア
      * ============================================================
      */
 
-    // DOM要素の取得
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const roomWrapper = document.getElementById('roomWrapper');
@@ -432,6 +439,7 @@
     const copyResultBtn = document.getElementById('copyResultBtn');
     const shareXBtn = document.getElementById('shareXBtn');
     const shareToast = document.getElementById('shareToast');
+    const resultReason = document.getElementById('resultReason');
     const resultRank = document.getElementById('resultRank');
     const resultTitle = document.getElementById('resultTitle');
     const finalScore = document.getElementById('finalScore');
@@ -440,16 +448,31 @@
     const finalEarnedCoins = document.getElementById('finalEarnedCoins');
     const newRecordBadge = document.getElementById('newRecordBadge');
 
-    // 定数設定
     const MAX_POOPS = 25;
     const CHALLENGE_TIME = 60;
     const SAVE_KEY = 'usagi_poop_game_save_v2';
 
     /**
      * ============================================================
-     *  カタログ定義（ラグ・家具・うさぎ図鑑）
+     *  カタログ定義（お掃除道具・お部屋テーマ・ラグ・家具・うさぎ図鑑）
      * ============================================================
      */
+    const TOOL_CATALOG = [
+      { id: 'glove', name: 'てぶくろ', icon: '🧤', desc: '基本のお掃除てぶくろ', price: 0, trail: '#FFE5EC', bonusRadius: 0 },
+      { id: 'broom', name: 'ミニほうき', icon: '🧹', desc: '木のぬくもりと軽い掃き心地', price: 50, trail: '#F5D6B5', bonusRadius: 6 },
+      { id: 'feather', name: 'ふわふわ羽ぼうき', icon: '🪶', desc: '羽が舞う可愛らしい軌跡', price: 110, trail: '#E8F4FF', bonusRadius: 10 },
+      { id: 'rainbow', name: '虹色マジックモップ', icon: '🌈', desc: 'キラキラの虹色リボン軌跡！', price: 190, trail: 'rainbow', bonusRadius: 14 },
+      { id: 'vacuum', name: '吸引おそうじ機', icon: '🌀', desc: '掃除範囲が大きくアップ！', price: 280, trail: '#95D5B2', bonusRadius: 22 }
+    ];
+
+    const THEME_CATALOG = [
+      { id: 'wood', name: 'ナチュラル木目', icon: '🪵', desc: '温かいフローリングのお部屋', price: 0 },
+      { id: 'tatami', name: '和風たたみ部屋', icon: '🍵', desc: 'い草香る落ち着く和室', price: 70 },
+      { id: 'garden', name: 'ガーデン芝生', icon: '🌿', desc: 'お花が揺れるお庭ピクニック', price: 120 },
+      { id: 'tile', name: 'パステルタイル', icon: '🧁', desc: '可愛い市松模様のカフェ風', price: 160 },
+      { id: 'moon', name: 'お月見ナイト', icon: '🌕', desc: '星がきらめく幻想的なお部屋', price: 220 }
+    ];
+
     const RUG_CATALOG = [
       { id: 'pink', name: 'パステルピンク', desc: 'ふんわり優しい定番ラグ', price: 0, main: '#FFE5EC', border: '#FFC2D1', inner: '#FFF5F8', stitch: '#FF8FAB', pattern: 'none' },
       { id: 'mint', name: 'ミントグリーン', desc: 'さわやかな若草カラーのラグ', price: 40, main: '#D8F3DC', border: '#B7E4C7', inner: '#F1FAEE', stitch: '#74C69D', pattern: 'dots' },
@@ -460,8 +483,11 @@
     const FURNITURE_CATALOG = [
       { id: 'tulip', name: '鉢植えのチューリップ', icon: '🌷', desc: 'お部屋に可愛い春の花を♪', price: 35 },
       { id: 'cushion', name: 'にんじんクッション', icon: '🥕', desc: 'うさぎのお気に入りお昼寝場所', price: 65 },
+      { id: 'ball', name: 'ころころボール', icon: '🧶', desc: 'うさぎが遊ぶカラフル毛糸玉', price: 85 },
       { id: 'house', name: 'ラビットハウス', icon: '🏠', desc: 'ぬくもりある木のおうち', price: 120 },
-      { id: 'tower', name: 'ふわふわステップ', icon: '🪜', desc: 'ぴょんと登れる2段タワー', price: 180 }
+      { id: 'tunnel', name: 'うさぎトンネル', icon: '🪵', desc: 'くぐって楽しい木製トンネル', price: 150 },
+      { id: 'tower', name: 'ふわふわステップ', icon: '🪜', desc: 'ぴょんと登れる2段タワー', price: 180 },
+      { id: 'dango', name: 'お月見だんご', icon: '🍡', desc: 'ほっこり可愛い三色だんご飾り', price: 210 }
     ];
 
     const BUNNY_CATALOG = [
@@ -517,8 +543,12 @@
     function loadSaveData() {
       const defaults = {
         bestScore: 0,
-        coins: 30, // 初回からちょっとお買い物気分を味わえるおまけコイン
+        coins: 40,
         totalCleaned: 0,
+        unlockedTools: ['glove'],
+        equippedTool: 'glove',
+        unlockedThemes: ['wood'],
+        equippedTheme: 'wood',
         unlockedRugs: ['pink'],
         equippedRug: 'pink',
         unlockedFurniture: [],
@@ -545,20 +575,18 @@
     let saveData = loadSaveData();
 
     // ゲーム状態
-    let gameState = 'title'; // 'title' | 'playing' | 'gameover'
-    let gameMode = 'challenge'; // 'challenge' | 'endless'
+    let gameState = 'title';
+    let gameMode = 'challenge';
     let soundEnabled = true;
-    let currentShopTab = 'rugs';
+    let currentShopTab = 'tools';
 
     let width = 800;
     let height = 600;
     let dpr = 1;
 
-    // 背景キャッシュ用オフスクリーンCanvas
     const bgCanvas = document.createElement('canvas');
     const bgCtx = bgCanvas.getContext('2d');
 
-    // スコア・進行管理
     let score = 0;
     let sessionCoins = 0;
     let cleanedCount = 0;
@@ -567,15 +595,11 @@
     let comboTimer = 0;
     let timeLeft = CHALLENGE_TIME;
     let elapsedTime = 0;
+    let currentTimeProgress = 0;
 
-    // 時間帯管理（0 = 朝, 1 = 夕方, 2 = 夜）
-    let currentTimeProgress = 0; // 0〜2を滑らかに補間
-
-    // 特殊効果タイマー
     let robotTimer = 0;
     let carrotTimer = 0;
 
-    // エンティティ配列
     let bunnies = [];
     let poops = [];
     let items = [];
@@ -584,7 +608,6 @@
     let sweepTrails = [];
     let dustMotes = [];
 
-    // ポインター状態
     const pointer = { x: -200, y: -200, active: false, down: false };
 
     let lastTimestamp = 0;
@@ -595,9 +618,14 @@
     let lastResultRank = 'C';
     let lastResultTitle = 'お掃除見習い';
 
+    // 柱（ガジガジ防止ポイント）の座標を返す
+    function getPillarPos() {
+      return { x: 46, y: height * 0.56 };
+    }
+
     /**
      * ============================================================
-     *  Web Audio API 効果音システム
+     *  Web Audio API 効果音 & オルゴールBGMシステム
      * ============================================================
      */
     let audioCtx = null;
@@ -628,40 +656,43 @@
       } catch (e) {}
     }
 
-    function playCleanSound(currentCombo, isGolden = false) {
+    function playScrubSound() {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch (e) {}
+    }
+
+    function playCleanSound(currentCombo, isSpecial = false) {
       if (!soundEnabled || !audioCtx) return;
       try {
         const now = audioCtx.currentTime;
         const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
-        const baseFreq = isGolden
+        const baseFreq = isSpecial
           ? 1046.5
           : notes[Math.min(Math.max(0, currentCombo - 1), notes.length - 1)];
-
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = isGolden ? 'triangle' : 'sine';
+        osc.type = isSpecial ? 'triangle' : 'sine';
         osc.frequency.setValueAtTime(baseFreq, now);
         osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.11);
-        gain.gain.setValueAtTime(isGolden ? 0.18 : 0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (isGolden ? 0.25 : 0.14));
+        gain.gain.setValueAtTime(isSpecial ? 0.17 : 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (isSpecial ? 0.24 : 0.14));
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
-        osc.stop(now + (isGolden ? 0.26 : 0.15));
-
-        if (isGolden) {
-          const osc2 = audioCtx.createOscillator();
-          const gain2 = audioCtx.createGain();
-          osc2.type = 'sine';
-          osc2.frequency.setValueAtTime(1567.98, now + 0.06);
-          osc2.frequency.exponentialRampToValueAtTime(2093.0, now + 0.28);
-          gain2.gain.setValueAtTime(0.14, now + 0.06);
-          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc2.connect(gain2);
-          gain2.connect(audioCtx.destination);
-          osc2.start(now + 0.06);
-          osc2.stop(now + 0.32);
-        }
+        osc.stop(now + (isSpecial ? 0.25 : 0.15));
       } catch (e) {}
     }
 
@@ -723,22 +754,13 @@
       } catch (e) {}
     }
 
-    /**
-     * ============================================================
-     *  Step 3: オルゴール調 BGM 自動演奏エンジン（Web Audio API）
-     * ============================================================
-     */
     const BGM_MELODY = [
-      // Cmaj7 - Am7 - Fmaj7 - G7 の明るく可愛い16ステップループ
       659.25, 0, 783.99, 880.00, 1046.50, 0, 783.99, 659.25,
       587.33, 0, 659.25, 783.99, 880.00, 0, 659.25, 0,
       698.46, 0, 880.00, 1046.50, 1174.66, 0, 1046.50, 880.00,
       783.99, 659.25, 587.33, 0, 523.25, 0, 0, 0
     ];
-    const BGM_BASS = [
-      261.63, 329.63, 220.00, 261.63,
-      174.61, 220.00, 196.00, 246.94
-    ];
+    const BGM_BASS = [261.63, 329.63, 220.00, 261.63, 174.61, 220.00, 196.00, 246.94];
     let bgmStep = 0;
     let bgmAccum = 0;
 
@@ -762,31 +784,24 @@
 
     function updateBGM(dt) {
       if (gameState !== 'playing' || !soundEnabled || !audioCtx) return;
-
-      // 状況に応じたダイナミックなテンポ変化（フィーバー＆ラスト10秒）
       const isLastTen = gameMode === 'challenge' && timeLeft <= 10;
       const bpm = isLastTen ? 156 : (robotTimer > 0 ? 144 : 112);
-      const stepDuration = (60 / bpm) / 2; // 8分音符間隔
+      const stepDuration = (60 / bpm) / 2;
 
       bgmAccum += dt;
       if (bgmAccum >= stepDuration) {
         bgmAccum -= stepDuration;
-
         const melodyFreq = BGM_MELODY[bgmStep % BGM_MELODY.length];
         if (melodyFreq > 0) {
-          // フィーバー中は1オクターブ上のキラキラ感を少し重ねる
           playBgmNote(melodyFreq, stepDuration * 1.9, 0.042, 'sine');
           if (robotTimer > 0) {
             playBgmNote(melodyFreq * 1.5, stepDuration * 1.2, 0.018, 'triangle');
           }
         }
-
-        // 4ステップごとにオルゴールの伴奏ベース
         if (bgmStep % 4 === 0) {
           const bassFreq = BGM_BASS[(bgmStep / 4) % BGM_BASS.length];
           playBgmNote(bassFreq, stepDuration * 3.8, 0.032, 'triangle');
         }
-
         bgmStep++;
       }
     }
@@ -808,68 +823,121 @@
 
     /**
      * ============================================================
-     *  キャンバスリサイズ管理 & 木目フローリング背景キャッシュ
+     *  背景テーマキャッシュ描画
      * ============================================================
      */
     function rebuildFloorCache() {
       bgCanvas.width = Math.max(1, Math.floor(width));
       bgCanvas.height = Math.max(1, Math.floor(height));
+      const theme = saveData.equippedTheme || 'wood';
 
-      // ベースの温かいフローリング色
-      bgCtx.fillStyle = '#F7E3C6';
-      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-      // フローリングの板（横張り）
-      const plankHeight = 56;
-      const plankColors = ['#F7E3C6', '#F3DBBA', '#F9E7CD', '#F0D5B1'];
-
-      for (let y = 0; y < bgCanvas.height; y += plankHeight) {
-        const row = Math.floor(y / plankHeight);
-        bgCtx.fillStyle = plankColors[row % plankColors.length];
-        bgCtx.fillRect(0, y, bgCanvas.width, plankHeight);
-
-        // 板の横の継ぎ目ライン
-        bgCtx.strokeStyle = 'rgba(139, 90, 43, 0.14)';
-        bgCtx.lineWidth = 2;
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, y);
-        bgCtx.lineTo(bgCanvas.width, y);
-        bgCtx.stroke();
-
-        // 板の縦の継ぎ目（段ごとにずらす）
-        const offset = (row % 2) * 110;
-        for (let x = offset; x < bgCanvas.width; x += 220) {
-          bgCtx.beginPath();
-          bgCtx.moveTo(x, y);
-          bgCtx.lineTo(x, y + plankHeight);
-          bgCtx.stroke();
-        }
-
-        // さりげない木目の線
-        bgCtx.strokeStyle = 'rgba(166, 124, 82, 0.08)';
-        bgCtx.lineWidth = 1.5;
-        for (let g = 12; g < plankHeight; g += 16) {
-          bgCtx.beginPath();
-          bgCtx.moveTo(0, y + g);
-          for (let gx = 40; gx <= bgCanvas.width; gx += 40) {
-            const wave = Math.sin(gx * 0.02 + row * 1.7 + g) * 2.5;
-            bgCtx.lineTo(gx, y + g + wave);
+      if (theme === 'tatami') {
+        bgCtx.fillStyle = '#D8D4A8';
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        const tw = 160, th = 90;
+        for (let y = 0; y < bgCanvas.height; y += th) {
+          for (let x = 0; x < bgCanvas.width; x += tw) {
+            bgCtx.fillStyle = ((x / tw + y / th) % 2 === 0) ? '#DAD7A7' : '#D0CC9B';
+            bgCtx.fillRect(x, y, tw, th);
+            bgCtx.strokeStyle = 'rgba(130, 125, 80, 0.14)';
+            bgCtx.lineWidth = 1;
+            for (let g = 6; g < th; g += 6) {
+              bgCtx.beginPath();
+              bgCtx.moveTo(x, y + g);
+              bgCtx.lineTo(x + tw, y + g);
+              bgCtx.stroke();
+            }
+            bgCtx.strokeStyle = '#52735D';
+            bgCtx.lineWidth = 6;
+            bgCtx.strokeRect(x, y, tw, th);
           }
+        }
+      } else if (theme === 'garden') {
+        bgCtx.fillStyle = '#C9E4A5';
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        for (let i = 0; i < 60; i++) {
+          const gx = (i * 97) % bgCanvas.width;
+          const gy = (i * 67) % bgCanvas.height;
+          bgCtx.fillStyle = i % 3 === 0 ? '#B5D98B' : '#D7EDB8';
+          bgCtx.beginPath();
+          bgCtx.ellipse(gx, gy, 18, 9, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      } else if (theme === 'tile') {
+        const ts = 64;
+        for (let y = 0; y < bgCanvas.height; y += ts) {
+          for (let x = 0; x < bgCanvas.width; x += ts) {
+            const even = ((Math.floor(x / ts) + Math.floor(y / ts)) % 2) === 0;
+            bgCtx.fillStyle = even ? '#FFF7EE' : '#FFE8EF';
+            bgCtx.fillRect(x, y, ts, ts);
+            bgCtx.strokeStyle = 'rgba(220, 190, 180, 0.35)';
+            bgCtx.lineWidth = 1.5;
+            bgCtx.strokeRect(x, y, ts, ts);
+          }
+        }
+      } else if (theme === 'moon') {
+        const grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+        grad.addColorStop(0, '#2B3252');
+        grad.addColorStop(1, '#444E78');
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        bgCtx.fillStyle = 'rgba(255, 243, 176, 0.7)';
+        for (let i = 0; i < 45; i++) {
+          const sx = (i * 131) % bgCanvas.width;
+          const sy = (i * 89) % bgCanvas.height;
+          bgCtx.beginPath();
+          bgCtx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      } else {
+        // ナチュラル木目フローリング
+        bgCtx.fillStyle = '#F7E3C6';
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        const plankHeight = 56;
+        const plankColors = ['#F7E3C6', '#F3DBBA', '#F9E7CD', '#F0D5B1'];
+
+        for (let y = 0; y < bgCanvas.height; y += plankHeight) {
+          const row = Math.floor(y / plankHeight);
+          bgCtx.fillStyle = plankColors[row % plankColors.length];
+          bgCtx.fillRect(0, y, bgCanvas.width, plankHeight);
+
+          bgCtx.strokeStyle = 'rgba(139, 90, 43, 0.14)';
+          bgCtx.lineWidth = 2;
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, y);
+          bgCtx.lineTo(bgCanvas.width, y);
           bgCtx.stroke();
+
+          const offset = (row % 2) * 110;
+          for (let x = offset; x < bgCanvas.width; x += 220) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(x, y);
+            bgCtx.lineTo(x, y + plankHeight);
+            bgCtx.stroke();
+          }
+
+          bgCtx.strokeStyle = 'rgba(166, 124, 82, 0.08)';
+          bgCtx.lineWidth = 1.5;
+          for (let g = 12; g < plankHeight; g += 16) {
+            bgCtx.beginPath();
+            bgCtx.moveTo(0, y + g);
+            for (let gx = 40; gx <= bgCanvas.width; gx += 40) {
+              const wave = Math.sin(gx * 0.02 + row * 1.7 + g) * 2.5;
+              bgCtx.lineTo(gx, y + g + wave);
+            }
+            bgCtx.stroke();
+          }
         }
       }
 
-      // お部屋の内側を優しく囲むビネット
       const vignette = bgCtx.createRadialGradient(
-        bgCanvas.width * 0.5,
-        bgCanvas.height * 0.5,
+        bgCanvas.width * 0.5, bgCanvas.height * 0.5,
         Math.min(bgCanvas.width, bgCanvas.height) * 0.25,
-        bgCanvas.width * 0.5,
-        bgCanvas.height * 0.5,
+        bgCanvas.width * 0.5, bgCanvas.height * 0.5,
         Math.max(bgCanvas.width, bgCanvas.height) * 0.72
       );
       vignette.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      vignette.addColorStop(1, 'rgba(139, 90, 43, 0.14)');
+      vignette.addColorStop(1, 'rgba(60, 40, 20, 0.15)');
       bgCtx.fillStyle = vignette;
       bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
     }
@@ -890,12 +958,12 @@
       if (dustMotes.length === 0) initDustMotes();
 
       bunnies.forEach(b => {
-        b.x = Math.min(Math.max(50, b.x), width - 50);
+        b.x = Math.min(Math.max(60, b.x), width - 50);
         b.y = Math.min(Math.max(95, b.y), height - 50);
       });
       poops.forEach(p => {
-        p.x = Math.min(Math.max(30, p.x), width - 30);
-        p.y = Math.min(Math.max(90, p.y), height - 30);
+        p.x = Math.min(Math.max(40, p.x), width - 35);
+        p.y = Math.min(Math.max(95, p.y), height - 35);
       });
     }
 
@@ -903,7 +971,7 @@
 
     /**
      * ============================================================
-     *  うさぎ・うんち・アイテム・パーティクル生成
+     *  うさぎ・うんち・盲腸便・おしっこ・アイテム生成
      * ============================================================
      */
     function pickRandomUnlockedBunnyDef(excludeIds = []) {
@@ -916,7 +984,7 @@
     function createBunny(def) {
       return {
         def,
-        x: width * (0.28 + Math.random() * 0.44),
+        x: width * (0.3 + Math.random() * 0.4),
         y: height * (0.35 + Math.random() * 0.35),
         targetX: width * 0.5,
         targetY: height * 0.5,
@@ -929,25 +997,27 @@
         squashY: 1,
         blinkTimer: 1.5 + Math.random() * 3,
         isBlinking: false,
-        state: 'hop', // 'hop' | 'pooping' | 'happy'
+        state: 'hop', // 'hop' | 'pooping' | 'happy' | 'chewing'
         stateTimer: 1.4 + Math.random() * 1.5,
         poopCooldown: 1.7 + Math.random() * 1.3,
+        chewCooldown: 11 + Math.random() * 9,
         wigglePhase: 0,
         heartTimer: 0
       };
     }
 
-    function spawnPoop(x, y, isGolden = false, isCecotrope = false) {
+    function spawnPoop(x, y, isGolden = false, isCecotrope = false, isPee = false) {
       if (poops.length >= MAX_POOPS && !isGolden) return;
       poops.push({
-        x: Math.min(Math.max(32, x), width - 32),
-        y: Math.min(Math.max(92, y), height - 32),
-        radius: isGolden ? 17 : isCecotrope ? 16 : 13 + Math.random() * 3,
+        x: Math.min(Math.max(70, x), width - 35),
+        y: Math.min(Math.max(95, y), height - 35),
+        radius: isPee ? 22 : isGolden ? 17 : isCecotrope ? 16 : 13 + Math.random() * 3,
         isGolden,
         isCecotrope,
-        hp: isCecotrope ? 4 : 1,        // 盲腸便は4回こすって落とす
-        maxHp: isCecotrope ? 4 : 1,
-        scrubCooldown: 0,               // 連続スワイプで一瞬で消えないための間隔
+        isPee,
+        hp: isCecotrope ? 4 : isPee ? 3 : 1,
+        maxHp: isCecotrope ? 4 : isPee ? 3 : 1,
+        scrubCooldown: 0,
         age: 0,
         scale: 0.1,
         sparklePhase: Math.random() * Math.PI * 2,
@@ -960,7 +1030,7 @@
       const type = Math.random() < 0.5 ? 'carrot' : 'robot';
       items.push({
         type,
-        x: 65 + Math.random() * (width - 130),
+        x: 90 + Math.random() * (width - 150),
         y: 115 + Math.random() * (height - 175),
         life: 8.5,
         bobPhase: Math.random() * Math.PI * 2,
@@ -973,8 +1043,7 @@
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
         const spd = speed * (0.5 + Math.random() * 0.8);
         particles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(angle) * spd,
           vy: Math.sin(angle) * spd - 35,
           life: 0.4 + Math.random() * 0.35,
@@ -987,20 +1056,48 @@
     }
 
     function spawnFloatingText(x, y, text, color = '#C94A6A', size = 18) {
-      floatingTexts.push({ x, y, text, color, size, life: 0.78, maxLife: 0.78 });
+      floatingTexts.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
     }
 
     /**
      * ============================================================
-     *  掃除アクション（クリック＆スワイプなぞり）
+     *  掃除アクション＆ガジガジ防止タップ
      * ============================================================
      */
+    function getEquippedToolDef() {
+      return TOOL_CATALOG.find(t => t.id === saveData.equippedTool) || TOOL_CATALOG[0];
+    }
+
     function performSweepAt(px, py) {
       if (gameState !== 'playing') return;
 
-      sweepTrails.push({ x: px, y: py, life: 0.25 });
-      const sweepRadius = robotTimer > 0 ? 96 : 46;
+      const tool = getEquippedToolDef();
+      sweepTrails.push({ x: px, y: py, life: 0.28, color: tool.trail });
+      const sweepRadius = (robotTimer > 0 ? 96 : 46) + tool.bonusRadius;
 
+      // 柱ガジガジ中のうさぎをタップで止める（ダメだよ〜＆おもちゃ誘導）
+      for (let i = 0; i < bunnies.length; i++) {
+        const b = bunnies[i];
+        if (b.state === 'chewing' && Math.hypot(px - b.x, py - b.y) <= 48 + tool.bonusRadius * 0.4) {
+          b.state = 'happy';
+          b.stateTimer = 2.0;
+          b.heartTimer = 2.0;
+          b.targetX = width * (0.45 + Math.random() * 0.25);
+          b.targetY = height * (0.4 + Math.random() * 0.3);
+          b.chewCooldown = 14 + Math.random() * 8;
+
+          score += 40;
+          sessionCoins += 4;
+          saveData.coins += 4;
+          playItemSound();
+          spawnParticles(b.x, b.y, '#FFE066', 12, 130);
+          spawnFloatingText(b.x, b.y - 34, '🪵 ダメだよ〜！おもちゃあげる +40 (+4🥕)', '#E06D3B', 16);
+          updateHUD();
+          return;
+        }
+      }
+
+      // 特殊アイテム取得
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         if (Math.hypot(px - it.x, py - it.y) <= sweepRadius + it.radius * 0.6) {
@@ -1009,19 +1106,20 @@
         }
       }
 
+      // うんち・盲腸便・おしっこ掃除
       for (let i = poops.length - 1; i >= 0; i--) {
         const p = poops[i];
         if (Math.hypot(px - p.x, py - p.y) <= sweepRadius + p.radius) {
-          if (p.isCecotrope && p.hp > 1) {
+          if ((p.isCecotrope || p.isPee) && p.hp > 1) {
             if (p.scrubCooldown <= 0) {
               p.hp -= robotTimer > 0 ? 2 : 1;
               p.scrubCooldown = 0.14;
               playScrubSound();
-              spawnParticles(p.x, p.y, '#B8E0D2', 4, 70, false);
+              spawnParticles(p.x, p.y, p.isPee ? '#A8E6CF' : '#B8E0D2', 5, 75, false);
               if (p.hp <= 0) {
                 cleanPoop(p, i);
               } else {
-                spawnFloatingText(p.x, p.y - 16, 'ゴシゴシ!', '#5B8E7D', 13);
+                spawnFloatingText(p.x, p.y - 18, p.isPee ? 'フキフキ!' : 'ゴシゴシ!', p.isPee ? '#2B7A9E' : '#5B8E7D', 13);
               }
             }
           } else {
@@ -1031,65 +1129,44 @@
       }
     }
 
-    function playScrubSound() {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(680, now);
-        osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } catch (e) {}
-    }
-
     function cleanPoop(p, index) {
       poops.splice(index, 1);
       cleanedCount++;
       saveData.totalCleaned++;
 
-      // にんじんコイン獲得（通常1、盲腸便3、黄金10）
-      const earnedCoin = p.isGolden ? 10 : p.isCecotrope ? 3 : 1;
+      const earnedCoin = p.isGolden ? 10 : p.isCecotrope ? 3 : p.isPee ? 2 : 1;
       sessionCoins += earnedCoin;
       saveData.coins += earnedCoin;
 
-      // 累計掃除数による自動解放チェック（桜うさぎ）
       checkMilestoneUnlocks();
 
-      // コンボ加算
       comboTimer = 2.2;
-      combo += p.isGolden ? 3 : p.isCecotrope ? 2 : 1;
+      combo += p.isGolden ? 3 : (p.isCecotrope || p.isPee) ? 2 : 1;
       if (combo > maxCombo) maxCombo = combo;
 
       const multiplier = Math.min(3.0, 1 + Math.floor(combo / 5) * 0.25);
-      const basePoints = p.isGolden ? 100 : p.isCecotrope ? 35 : 10;
+      const basePoints = p.isGolden ? 100 : p.isCecotrope ? 35 : p.isPee ? 30 : 10;
       const gained = Math.round(basePoints * multiplier);
       score += gained;
 
-      playCleanSound(combo, p.isGolden || p.isCecotrope);
+      playCleanSound(combo, p.isGolden || p.isCecotrope || p.isPee);
       spawnParticles(
-        p.x,
-        p.y,
-        p.isGolden ? '#FFD700' : p.isCecotrope ? '#A8E6CF' : '#FFE5EC',
-        p.isGolden ? 16 : p.isCecotrope ? 13 : 9,
+        p.x, p.y,
+        p.isGolden ? '#FFD700' : p.isPee ? '#90E0EF' : p.isCecotrope ? '#A8E6CF' : '#FFE5EC',
+        p.isGolden ? 16 : (p.isCecotrope || p.isPee) ? 13 : 9,
         p.isGolden ? 170 : 120
       );
       spawnFloatingText(
-        p.x,
-        p.y - 12,
+        p.x, p.y - 12,
         p.isGolden
           ? `✨+${gained} (+${earnedCoin}🥕)`
           : p.isCecotrope
           ? `🧼ピカピカ! +${gained} (+${earnedCoin}🥕)`
+          : p.isPee
+          ? `💧サラサラ! +${gained} (+${earnedCoin}🥕)`
           : `+${gained}`,
-        p.isGolden ? '#D97706' : p.isCecotrope ? '#2D6A4F' : '#C94A6A',
-        p.isGolden ? 21 : p.isCecotrope ? 18 : 17
+        p.isGolden ? '#D97706' : p.isPee ? '#2B7A9E' : p.isCecotrope ? '#2D6A4F' : '#C94A6A',
+        p.isGolden ? 21 : (p.isCecotrope || p.isPee) ? 17 : 16
       );
 
       updateHUD();
@@ -1153,10 +1230,11 @@
       sweepTrails = [];
       bgmStep = 0;
       bgmAccum = 0;
+
       const firstDef = pickRandomUnlockedBunnyDef([]);
       bunnies = [createBunny(firstDef)];
-      spawnPoop(width * 0.42, height * 0.52, false);
-      spawnPoop(width * 0.58, height * 0.55, false);
+      spawnPoop(width * 0.45, height * 0.52, false);
+      spawnPoop(width * 0.6, height * 0.55, false);
 
       startOverlay.classList.add('hidden');
       resultOverlay.classList.add('hidden');
@@ -1185,7 +1263,6 @@
       warningBadge.classList.add('hidden');
       statusBanner.classList.add('hidden');
 
-      // リザルトスコアボーナス（100点ごとに+2コイン）
       const scoreBonusCoins = Math.floor(score / 100) * 2;
       sessionCoins += scoreBonusCoins;
       saveData.coins += scoreBonusCoins;
@@ -1236,11 +1313,6 @@
       totalCleanedDisplay.textContent = saveData.totalCleaned.toLocaleString();
     }
 
-    /**
-     * ============================================================
-     *  HUD更新
-     * ============================================================
-     */
     function updateHUD() {
       scoreDisplay.textContent = score.toLocaleString();
       coinDisplay.textContent = saveData.coins.toLocaleString();
@@ -1276,7 +1348,12 @@
         warningBadge.classList.add('hidden');
       }
 
-      if (robotTimer > 0) {
+      const chewingBunny = bunnies.find(b => b.state === 'chewing');
+      if (chewingBunny) {
+        statusBanner.textContent = `🪵 柱をガジガジ中！うさぎをタップして止めよう！`;
+        statusBanner.classList.remove('hidden');
+        roomWrapper.classList.remove('fever-active');
+      } else if (robotTimer > 0) {
         statusBanner.textContent = `🤖 お掃除ロボ稼働中！ (${Math.ceil(robotTimer)}秒)`;
         statusBanner.classList.remove('hidden');
         roomWrapper.classList.add('fever-active');
@@ -1289,7 +1366,6 @@
         roomWrapper.classList.remove('fever-active');
       }
 
-      // 時間帯バッジ
       if (currentTimeProgress < 0.7) {
         timeIcon.textContent = '☀️';
         timeLabel.textContent = '朝';
@@ -1304,7 +1380,7 @@
 
     /**
      * ============================================================
-     *  ショップ＆図鑑UI描画
+     *  ショップ＆図鑑UI
      * ============================================================
      */
     function showShopToast(msg, isError = false) {
@@ -1326,7 +1402,103 @@
     function renderShopItems() {
       shopItemsContainer.innerHTML = '';
 
-      if (currentShopTab === 'rugs') {
+      if (currentShopTab === 'tools') {
+        TOOL_CATALOG.forEach(tool => {
+          const owned = saveData.unlockedTools.includes(tool.id);
+          const equipped = saveData.equippedTool === tool.id;
+          const card = document.createElement('div');
+          card.className = `bg-[#FFFDF9] border-2 ${equipped ? 'border-[#FF8FAB] ring-2 ring-[#FFC2D1]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#FFF4E0] border-2 border-[#E6CCB2] flex items-center justify-center text-2xl">${tool.icon}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-[#5C4033] truncate">${tool.name}</div>
+                <div class="text-[10px] font-bold text-[#8B6B58]">${tool.desc}</div>
+              </div>
+            </div>
+            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
+              equipped ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]' :
+              owned ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
+              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
+            }">
+              ${equipped ? '✅ そうび中' : owned ? 'そうびする' : `🥕 ${tool.price} で購入`}
+            </button>
+          `;
+          card.querySelector('button').addEventListener('click', () => {
+            if (equipped) return;
+            if (owned) {
+              saveData.equippedTool = tool.id;
+              persistSaveData();
+              playBuySound();
+              showShopToast(`「${tool.name}」をそうびしました！`);
+              renderShopItems();
+            } else {
+              if (saveData.coins < tool.price) {
+                showShopToast('コインが足りません！お掃除して集めよう', true);
+                return;
+              }
+              saveData.coins -= tool.price;
+              saveData.unlockedTools.push(tool.id);
+              saveData.equippedTool = tool.id;
+              persistSaveData();
+              playBuySound();
+              refreshAllDisplays();
+              showShopToast(`「${tool.name}」を購入＆そうびしました！`);
+              renderShopItems();
+            }
+          });
+          shopItemsContainer.appendChild(card);
+        });
+      } else if (currentShopTab === 'themes') {
+        THEME_CATALOG.forEach(theme => {
+          const owned = saveData.unlockedThemes.includes(theme.id);
+          const equipped = saveData.equippedTheme === theme.id;
+          const card = document.createElement('div');
+          card.className = `bg-[#FFFDF9] border-2 ${equipped ? 'border-[#FF8FAB] ring-2 ring-[#FFC2D1]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#E0F7F0] border-2 border-[#9ADBC5] flex items-center justify-center text-2xl">${theme.icon}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-[#5C4033] truncate">${theme.name}</div>
+                <div class="text-[10px] font-bold text-[#8B6B58]">${theme.desc}</div>
+              </div>
+            </div>
+            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
+              equipped ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]' :
+              owned ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
+              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
+            }">
+              ${equipped ? '✅ てきよう中' : owned ? 'このお部屋にする' : `🥕 ${theme.price} で購入`}
+            </button>
+          `;
+          card.querySelector('button').addEventListener('click', () => {
+            if (equipped) return;
+            if (owned) {
+              saveData.equippedTheme = theme.id;
+              persistSaveData();
+              rebuildFloorCache();
+              playBuySound();
+              showShopToast(`「${theme.name}」に変更しました！`);
+              renderShopItems();
+            } else {
+              if (saveData.coins < theme.price) {
+                showShopToast('コインが足りません！お掃除して集めよう', true);
+                return;
+              }
+              saveData.coins -= theme.price;
+              saveData.unlockedThemes.push(theme.id);
+              saveData.equippedTheme = theme.id;
+              persistSaveData();
+              rebuildFloorCache();
+              playBuySound();
+              refreshAllDisplays();
+              showShopToast(`「${theme.name}」を購入＆適用しました！`);
+              renderShopItems();
+            }
+          });
+          shopItemsContainer.appendChild(card);
+        });
+      } else if (currentShopTab === 'rugs') {
         RUG_CATALOG.forEach(rug => {
           const owned = saveData.unlockedRugs.includes(rug.id);
           const equipped = saveData.equippedRug === rug.id;
@@ -1344,11 +1516,9 @@
               </div>
             </div>
             <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              equipped
-                ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]'
-                : owned
-                ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]'
-                : 'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
+              equipped ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]' :
+              owned ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
+              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
             }">
               ${equipped ? '✅ せっち中' : owned ? 'このラグにする' : `🥕 ${rug.price} で購入`}
             </button>
@@ -1386,20 +1556,16 @@
           card.className = `bg-[#FFFDF9] border-2 ${placed ? 'border-[#74C69D] ring-2 ring-[#B7E4C7]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
           card.innerHTML = `
             <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#FFF4E0] border-2 border-[#E6CCB2] flex items-center justify-center text-2xl">
-                ${item.icon}
-              </div>
+              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#FFF4E0] border-2 border-[#E6CCB2] flex items-center justify-center text-2xl">${item.icon}</div>
               <div class="min-w-0">
                 <div class="text-sm font-extrabold text-[#5C4033] truncate">${item.name}</div>
                 <div class="text-[10px] font-bold text-[#8B6B58]">${item.desc}</div>
               </div>
             </div>
             <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              placed
-                ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]'
-                : owned
-                ? 'bg-[#FFF4E0] text-[#6E4E37] border border-[#E6CCB2]'
-                : 'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
+              placed ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
+              owned ? 'bg-[#FFF4E0] text-[#6E4E37] border border-[#E6CCB2]' :
+              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
             }">
               ${placed ? '✅ かざっているよ（しまう）' : owned ? 'お部屋にかざる' : `🥕 ${item.price} で購入`}
             </button>
@@ -1457,11 +1623,9 @@
               </div>
             </div>
             <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              owned
-                ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6] cursor-default'
-                : b.unlockType === 'coin'
-                ? 'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
-                : 'bg-[#F2E2D2] text-[#8B6B58] border border-[#D4B59E]'
+              owned ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6] cursor-default' :
+              b.unlockType === 'coin' ? 'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]' :
+              'bg-[#F2E2D2] text-[#8B6B58] border border-[#D4B59E]'
             }">
               ${owned ? '💖 お部屋に遊びに来るよ' : b.unlockType === 'coin' ? `🥕 ${b.price} でお迎え` : `あと ${Math.max(0, b.reqCleaned - saveData.totalCleaned)} 個お掃除`}
             </button>
@@ -1478,7 +1642,6 @@
               persistSaveData();
               playBuySound();
               refreshAllDisplays();
-              // タイトル画面のデモうさぎにもすぐ登場させる
               if (gameState === 'title') {
                 bunnies.push(createBunny(b));
                 if (bunnies.length > 3) bunnies.shift();
@@ -1496,11 +1659,10 @@
 
     /**
      * ============================================================
-     *  更新ループ（物理・AI・時間帯・パーティクル）
+     *  更新ループ
      * ============================================================
      */
     function update(dt) {
-      // ダストパーティクルは常に漂う
       dustMotes.forEach(m => {
         m.phase += dt * 1.5;
         m.x += m.vx * dt;
@@ -1510,26 +1672,20 @@
         if (m.y < -10) m.y = height + 10;
       });
 
-      // 時間帯の目標値を計算
       let targetTime = 0;
       if (saveData.timePref === 'morning') targetTime = 0;
       else if (saveData.timePref === 'evening') targetTime = 1;
       else if (saveData.timePref === 'night') targetTime = 2;
       else {
-        // 自動サイクル：チャレンジは60秒で朝→夕→夜、エンドレスは90秒周期
         if (gameState === 'playing') {
-          if (gameMode === 'challenge') {
-            targetTime = Math.min(2, (elapsedTime / CHALLENGE_TIME) * 2.2);
-          } else {
-            targetTime = (Math.sin(elapsedTime * 0.07 - Math.PI / 2) + 1);
-          }
+          if (gameMode === 'challenge') targetTime = Math.min(2, (elapsedTime / CHALLENGE_TIME) * 2.2);
+          else targetTime = (Math.sin(elapsedTime * 0.07 - Math.PI / 2) + 1);
         } else {
           targetTime = 0;
         }
       }
       currentTimeProgress += (targetTime - currentTimeProgress) * Math.min(1, dt * 2.0);
 
-      // タイトル画面でもうさぎがのんびり跳ねる
       if (gameState !== 'playing') {
         bunnies.forEach(b => updateBunnyAnimation(b, dt, false));
         return;
@@ -1546,7 +1702,6 @@
         }
       }
 
-      // 時間経過で解放済みうさぎが遊びに来る（最大3匹）
       if (elapsedTime >= 16 && bunnies.length < 2) {
         const def = pickRandomUnlockedBunnyDef(bunnies.map(b => b.def.id));
         bunnies.push(createBunny(def));
@@ -1573,7 +1728,6 @@
 
       bunnies.forEach(b => updateBunnyAnimation(b, dt, true));
 
-      // お掃除ロボ吸引
       if (robotTimer > 0 && pointer.active) {
         poops.forEach(p => {
           const dx = pointer.x - p.x;
@@ -1630,21 +1784,48 @@
 
     function updateBunnyAnimation(b, dt, allowPoop) {
       b.stateTimer -= dt;
-      if (allowPoop) b.poopCooldown -= dt * (carrotTimer > 0 ? 0.35 : 1.0);
+      if (allowPoop) {
+        b.poopCooldown -= dt * (carrotTimer > 0 ? 0.35 : 1.0);
+        b.chewCooldown -= dt;
+      }
       if (b.heartTimer > 0) b.heartTimer -= dt;
 
-      // まばたき
       b.blinkTimer -= dt;
       if (b.blinkTimer <= 0) {
         b.isBlinking = !b.isBlinking;
         b.blinkTimer = b.isBlinking ? 0.14 : (2.2 + Math.random() * 2.8);
       }
 
+      if (b.state === 'chewing') {
+        const pillar = getPillarPos();
+        const tx = pillar.x + 42;
+        const ty = pillar.y + 8;
+        const dx = tx - b.x;
+        const dy = ty - b.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 8) {
+          b.x += (dx / dist) * 115 * dt;
+          b.y += (dy / dist) * 115 * dt;
+          b.dir = dx >= 0 ? 1 : -1;
+          b.hopPhase += dt * 12;
+          b.hopHeight = Math.abs(Math.sin(b.hopPhase)) * 12;
+        } else {
+          b.dir = -1;
+          b.wigglePhase += dt * 28;
+          b.hopHeight = 0;
+          b.squashX = 1.06 + Math.sin(b.wigglePhase) * 0.05;
+          b.squashY = 0.94;
+          if (Math.random() < dt * 4) {
+            spawnParticles(pillar.x + 14, pillar.y + 4, '#D4A373', 2, 55, false);
+          }
+        }
+        return;
+      }
+
       if (b.state === 'happy') {
         b.hopPhase += dt * 14;
         const s = Math.sin(b.hopPhase);
         b.hopHeight = Math.abs(s) * 20;
-        // スカッシュ＆ストレッチ
         b.squashY = 0.88 + Math.abs(s) * 0.24;
         b.squashX = 1 / b.squashY;
         if (b.stateTimer <= 0) {
@@ -1657,9 +1838,12 @@
         b.squashX = 1.08 + Math.sin(b.wigglePhase) * 0.05;
         b.squashY = 0.92;
         if (b.stateTimer <= 0) {
-          const isGolden = Math.random() < 0.09;
-          const isCecotrope = !isGolden && Math.random() < 0.16;
-          spawnPoop(b.x - b.dir * 20, b.y + 18, isGolden, isCecotrope);
+          const r = Math.random();
+          if (r < 0.09) spawnPoop(b.x - b.dir * 20, b.y + 18, true, false, false);
+          else if (r < 0.23) spawnPoop(b.x - b.dir * 20, b.y + 18, false, true, false);
+          else if (r < 0.36) spawnPoop(b.x - b.dir * 20, b.y + 18, false, false, true);
+          else spawnPoop(b.x - b.dir * 20, b.y + 18, false, false, false);
+
           b.state = 'hop';
           b.stateTimer = 1.2 + Math.random() * 1.4;
           const speedFactor = Math.max(0.55, 1 - elapsedTime / 95);
@@ -1671,7 +1855,7 @@
         const dist = Math.hypot(dx, dy);
 
         if (dist < 18 || b.stateTimer <= 0) {
-          b.targetX = 68 + Math.random() * (width - 136);
+          b.targetX = 88 + Math.random() * (width - 156);
           b.targetY = 120 + Math.random() * (height - 175);
           b.stateTimer = 1.8 + Math.random() * 2.0;
         }
@@ -1688,11 +1872,13 @@
         b.hopPhase += dt * (allowPoop ? 10 : 6);
         const s = Math.sin(b.hopPhase);
         b.hopHeight = Math.abs(s) * (allowPoop ? 15 : 10);
-        // 跳ねると縦に伸び、着地で横に潰れる
         b.squashY = 0.9 + Math.abs(s) * 0.2;
         b.squashX = 1 / b.squashY;
 
-        if (allowPoop && b.poopCooldown <= 0) {
+        if (allowPoop && b.chewCooldown <= 0 && !bunnies.some(other => other.state === 'chewing')) {
+          b.state = 'chewing';
+          b.chewCooldown = 18 + Math.random() * 8;
+        } else if (allowPoop && b.poopCooldown <= 0) {
           b.state = 'pooping';
           b.stateTimer = 0.58;
         }
@@ -1701,7 +1887,7 @@
 
     /**
      * ============================================================
-     *  描画ルーチン（ラグ・家具・うさぎ・時間帯ライティング）
+     *  描画ルーチン
      * ============================================================
      */
     function drawRug() {
@@ -1711,7 +1897,6 @@
       ctx.scale(1.38, 0.86);
       const rugRadius = Math.min(width, height) * 0.28;
 
-      // フリンジ（外側の影と縁）
       ctx.beginPath();
       ctx.arc(0, 6, rugRadius + 4, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(92, 64, 51, 0.08)';
@@ -1725,13 +1910,11 @@
       ctx.strokeStyle = rug.border;
       ctx.stroke();
 
-      // 内側の円
       ctx.beginPath();
       ctx.arc(0, 0, rugRadius * 0.78, 0, Math.PI * 2);
       ctx.fillStyle = rug.inner;
       ctx.fill();
 
-      // ステッチ模様
       ctx.setLineDash([8, 8]);
       ctx.lineWidth = 3;
       ctx.strokeStyle = rug.stitch;
@@ -1740,7 +1923,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 柄
       if (rug.pattern === 'dots') {
         ctx.fillStyle = 'rgba(116, 198, 157, 0.45)';
         for (let i = 0; i < 8; i++) {
@@ -1768,8 +1950,46 @@
       ctx.restore();
     }
 
+    function drawWoodenPillar() {
+      const p = getPillarPos();
+      const isBeingChewed = bunnies.some(b => b.state === 'chewing');
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      // 影
+      ctx.fillStyle = 'rgba(92, 64, 51, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(2, 26, 20, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 柱本体
+      ctx.fillStyle = isBeingChewed ? '#E09F6D' : '#C68B59';
+      roundRect(ctx, -15, -36, 30, 62, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#8C5A32';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 木目ハイライト
+      ctx.strokeStyle = 'rgba(255, 240, 220, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -28); ctx.lineTo(-6, 18);
+      ctx.moveTo(4, -22); ctx.lineTo(4, 14);
+      ctx.stroke();
+
+      // かじられ注意アイコン
+      if (isBeingChewed) {
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚠️ガジガジ', 6, -44);
+      }
+
+      ctx.restore();
+    }
+
     function drawRoomProps() {
-      // 左上：牧草入れ（チモシーケース）
+      // 左上：牧草入れ
       ctx.save();
       ctx.translate(18, 18);
       ctx.fillStyle = '#D4A373';
@@ -1789,7 +2009,7 @@
       }
       ctx.restore();
 
-      // 右上：お水入れボウル
+      // 右上：お水入れ
       ctx.save();
       ctx.translate(width - 52, 40);
       ctx.beginPath();
@@ -1809,82 +2029,49 @@
       ctx.fill();
       ctx.restore();
 
-      // ===== ショップで購入・配置した家具デコレーション =====
-      // 左下：鉢植えのチューリップ
+      // 木の柱（ガジガジ防止ポイント）
+      drawWoodenPillar();
+
+      // 購入・配置した家具
       if (saveData.placedFurniture.includes('tulip')) {
         ctx.save();
         ctx.translate(38, height - 42);
-        // 植木鉢
         ctx.fillStyle = '#D98A6C';
         ctx.beginPath();
-        ctx.moveTo(-16, -6);
-        ctx.lineTo(16, -6);
-        ctx.lineTo(12, 22);
-        ctx.lineTo(-12, 22);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#A86248';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        // 茎と花
-        ctx.strokeStyle = '#52B788';
-        ctx.lineWidth = 3.5;
+        ctx.moveTo(-16, -6); ctx.lineTo(16, -6); ctx.lineTo(12, 22); ctx.lineTo(-12, 22);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#A86248'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = '#52B788'; ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(-5, -6); ctx.lineTo(-10, -28);
         ctx.moveTo(5, -6); ctx.lineTo(10, -32);
         ctx.stroke();
-        ctx.fillStyle = '#FF8FAB';
-        ctx.beginPath(); ctx.arc(-10, -30, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFD166';
-        ctx.beginPath(); ctx.arc(10, -34, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FF8FAB'; ctx.beginPath(); ctx.arc(-10, -30, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(10, -34, 8, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // 左上やや右：ラビットハウス
       if (saveData.placedFurniture.includes('house')) {
         ctx.save();
         ctx.translate(115, 16);
-        // 影
-        ctx.fillStyle = 'rgba(92,64,51,0.14)';
-        roundRect(ctx, 4, 4, 68, 52, 10);
-        ctx.fill();
-        // 家本体
-        ctx.fillStyle = '#E6B89C';
-        roundRect(ctx, 0, 12, 68, 42, 8);
-        ctx.fill();
-        ctx.strokeStyle = '#A97C50';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        // 屋根
+        ctx.fillStyle = 'rgba(92,64,51,0.14)'; roundRect(ctx, 4, 4, 68, 52, 10); ctx.fill();
+        ctx.fillStyle = '#E6B89C'; roundRect(ctx, 0, 12, 68, 42, 8); ctx.fill();
+        ctx.strokeStyle = '#A97C50'; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = '#F28482';
-        ctx.beginPath();
-        ctx.moveTo(-6, 16);
-        ctx.lineTo(34, -4);
-        ctx.lineTo(74, 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // 入り口アーチ
+        ctx.beginPath(); ctx.moveTo(-6, 16); ctx.lineTo(34, -4); ctx.lineTo(74, 16); ctx.closePath();
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#6D4C41';
-        ctx.beginPath();
-        ctx.arc(34, 54, 15, Math.PI, 0);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(34, 54, 15, Math.PI, 0); ctx.fill();
         ctx.restore();
       }
 
-      // 右下：にんじんクッション
       if (saveData.placedFurniture.includes('cushion')) {
         ctx.save();
         ctx.translate(width - 62, height - 42);
         ctx.rotate(-0.2);
-        ctx.fillStyle = 'rgba(92,64,51,0.15)';
-        ctx.beginPath(); ctx.ellipse(0, 8, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FF9F68';
-        ctx.beginPath(); ctx.ellipse(0, 0, 30, 15, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#E06D3B';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        // 葉っぱ
+        ctx.fillStyle = 'rgba(92,64,51,0.15)'; ctx.beginPath(); ctx.ellipse(0, 8, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FF9F68'; ctx.beginPath(); ctx.ellipse(0, 0, 30, 15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#E06D3B'; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.fillStyle = '#74C69D';
         ctx.beginPath();
         ctx.ellipse(-28, -4, 9, 5, -0.4, 0, Math.PI * 2);
@@ -1893,21 +2080,42 @@
         ctx.restore();
       }
 
-      // 右上やや左：ふわふわステップ
       if (saveData.placedFurniture.includes('tower')) {
         ctx.save();
         ctx.translate(width - 155, 18);
-        ctx.fillStyle = '#FFFDF9';
-        roundRect(ctx, 0, 22, 66, 30, 8);
+        ctx.fillStyle = '#FFFDF9'; roundRect(ctx, 0, 22, 66, 30, 8); ctx.fill();
+        ctx.strokeStyle = '#D4B59E'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#FFE5EC'; roundRect(ctx, 10, 4, 46, 22, 8); ctx.fill();
+        ctx.strokeStyle = '#FFB3C6'; ctx.stroke();
+        ctx.restore();
+      }
+
+      if (saveData.placedFurniture.includes('ball')) {
+        ctx.save();
+        ctx.translate(120, height - 38);
+        ctx.font = '26px sans-serif';
+        ctx.fillText('🧶', 0, 0);
+        ctx.restore();
+      }
+
+      if (saveData.placedFurniture.includes('tunnel')) {
+        ctx.save();
+        ctx.translate(width - 140, height - 42);
+        ctx.fillStyle = '#C99B72';
+        roundRect(ctx, 0, 0, 62, 28, 12);
         ctx.fill();
-        ctx.strokeStyle = '#D4B59E';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        ctx.fillStyle = '#FFE5EC';
-        roundRect(ctx, 10, 4, 46, 22, 8);
-        ctx.fill();
-        ctx.strokeStyle = '#FFB3C6';
-        ctx.stroke();
+        ctx.strokeStyle = '#8C5A32'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#6D4C41';
+        ctx.beginPath(); ctx.ellipse(12, 14, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      if (saveData.placedFurniture.includes('dango')) {
+        ctx.save();
+        ctx.translate(width * 0.5, 28);
+        ctx.font = '26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🍡', 0, 0);
         ctx.restore();
       }
     }
@@ -1918,7 +2126,36 @@
       ctx.scale(p.scale, p.scale);
       ctx.rotate(p.rotation);
 
-      // 盲腸便（ぶどうの房のような少しツヤのある集合体）
+      // おしっこ（淡い黄色の水たまり）
+      if (p.isPee) {
+        const cleanRatio = 1 - p.hp / p.maxHp;
+        ctx.globalAlpha = Math.max(0.32, 0.85 - cleanRatio * 0.5);
+        ctx.fillStyle = '#FFF3A8';
+        ctx.strokeStyle = '#E8CC6B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(-6, -4, 6, 3, -0.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fill();
+
+        if (p.hp < p.maxHp) {
+          ctx.globalAlpha = 1;
+          ctx.rotate(-p.rotation);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.fillRect(-16, -24, 32, 5);
+          ctx.fillStyle = '#48CAE4';
+          ctx.fillRect(-16, -24, 32 * cleanRatio, 5);
+        }
+        ctx.restore();
+        return;
+      }
+
+      // 盲腸便（ぶどう状のツヤツヤ便）
       if (p.isCecotrope) {
         const cleanRatio = 1 - p.hp / p.maxHp;
         ctx.globalAlpha = Math.max(0.35, 1 - cleanRatio * 0.55);
@@ -1928,10 +2165,7 @@
         ctx.fillStyle = 'rgba(60, 42, 28, 0.2)';
         ctx.fill();
 
-        const blobs = [
-          [-7, -3], [6, -3], [0, -7], [-5, 4], [5, 4], [0, 0]
-        ];
-        blobs.forEach(([bx, by]) => {
+        [[-7, -3], [6, -3], [0, -7], [-5, 4], [5, 4], [0, 0]].forEach(([bx, by]) => {
           ctx.beginPath();
           ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
           const g = ctx.createRadialGradient(bx - 2, by - 2, 1, bx, by, 6.5);
@@ -1944,27 +2178,25 @@
           ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          // 水分のあるツヤ
           ctx.beginPath();
           ctx.arc(bx - 2, by - 2, 1.8, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
           ctx.fill();
         });
 
-        // 残りこすり回数インジケーター（少しこすり始めたら表示）
         if (p.hp < p.maxHp) {
           ctx.globalAlpha = 1;
           ctx.rotate(-p.rotation);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
           ctx.fillRect(-14, -22, 28, 5);
           ctx.fillStyle = '#52B788';
-          ctx.fillRect(-14, -22, 28 * (1 - p.hp / p.maxHp), 5);
+          ctx.fillRect(-14, -22, 28 * cleanRatio, 5);
         }
-
         ctx.restore();
         return;
       }
 
+      // 通常のころころうんち＆黄金うんち
       ctx.beginPath();
       ctx.ellipse(0, p.radius * 0.55, p.radius * 0.85, p.radius * 0.42, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(92, 64, 51, 0.18)';
@@ -2011,83 +2243,57 @@
       ctx.save();
       ctx.translate(b.x, b.y);
 
-      // 影
       const shadowScale = Math.max(0.52, 1 - b.hopHeight / 46);
       ctx.beginPath();
       ctx.ellipse(0, 26, 26 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(92, 64, 51, 0.16)';
       ctx.fill();
 
-      const wiggleX = b.state === 'pooping' ? Math.sin(b.wigglePhase) * 3.5 : 0;
+      const wiggleX = (b.state === 'pooping' || b.state === 'chewing') ? Math.sin(b.wigglePhase) * 3.5 : 0;
       ctx.translate(wiggleX, -b.hopHeight);
       ctx.scale(b.dir * b.squashX, b.squashY);
 
-      // しっぽ
       ctx.beginPath();
       ctx.arc(-26, 8, 9, 0, Math.PI * 2);
-      ctx.fillStyle = def.body;
-      ctx.fill();
-      ctx.strokeStyle = def.outline;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.fillStyle = def.body; ctx.fill();
+      ctx.strokeStyle = def.outline; ctx.lineWidth = 2; ctx.stroke();
 
-      // 後ろ耳
       if (def.earType === 'up') {
         ctx.save();
-        ctx.translate(-4, -22);
-        ctx.rotate(-0.22);
+        ctx.translate(-4, -22); ctx.rotate(-0.22);
         drawUpEar(def.body, def.ear, def.outline);
         ctx.restore();
       }
 
-      // 胴体
       ctx.beginPath();
       ctx.ellipse(-4, 6, 24, 19, 0, 0, Math.PI * 2);
-      ctx.fillStyle = def.body;
-      ctx.fill();
-      ctx.strokeStyle = def.outline;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      ctx.fillStyle = def.body; ctx.fill();
+      ctx.strokeStyle = def.outline; ctx.lineWidth = 2.5; ctx.stroke();
 
-      // アンゴラのもこもこ襟毛
       if (def.accessory === 'fluff') {
         ctx.fillStyle = '#FFFFFF';
         for (let i = 0; i < 4; i++) {
-          ctx.beginPath();
-          ctx.arc(8 + i * 3, 2 + i * 4, 7, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(8 + i * 3, 2 + i * 4, 7, 0, Math.PI * 2); ctx.fill();
         }
       }
 
-      // 頭
       ctx.beginPath();
       ctx.ellipse(14, -8, 19, 17, 0, 0, Math.PI * 2);
-      ctx.fillStyle = def.body;
-      ctx.fill();
-      ctx.strokeStyle = def.outline;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      ctx.fillStyle = def.body; ctx.fill();
+      ctx.strokeStyle = def.outline; ctx.lineWidth = 2.5; ctx.stroke();
 
-      // 前耳
       ctx.save();
       if (def.earType === 'lop') {
-        ctx.translate(5, -18);
-        ctx.rotate(0.55);
-        ctx.beginPath();
-        ctx.ellipse(-2, 14, 7, 17, 0, 0, Math.PI * 2);
-        ctx.fillStyle = def.ear;
-        ctx.fill();
-        ctx.strokeStyle = def.outline;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
+        ctx.translate(5, -18); ctx.rotate(0.55);
+        ctx.beginPath(); ctx.ellipse(-2, 14, 7, 17, 0, 0, Math.PI * 2);
+        ctx.fillStyle = def.ear; ctx.fill();
+        ctx.strokeStyle = def.outline; ctx.lineWidth = 2.2; ctx.stroke();
       } else {
-        ctx.translate(10, -24);
-        ctx.rotate(0.14);
+        ctx.translate(10, -24); ctx.rotate(0.14);
         drawUpEar(def.body, def.ear, def.outline);
       }
       ctx.restore();
 
-      // アクセサリー
       if (def.accessory === 'sakura') {
         ctx.fillStyle = '#FF8FAB';
         ctx.beginPath(); ctx.ellipse(14, -22, 6, 4, -0.3, 0, Math.PI * 2); ctx.fill();
@@ -2101,49 +2307,39 @@
         drawStar(ctx, 14, -26, 5, 7, 3);
       }
 
-      // ほっぺ
       ctx.beginPath();
       ctx.ellipse(22, -2, 5, 3.2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = def.cheek;
-      ctx.fill();
+      ctx.fillStyle = def.cheek; ctx.fill();
 
-      // おめめ
-      ctx.strokeStyle = '#5C4033';
-      ctx.fillStyle = '#5C4033';
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = 'round';
-      if (b.state === 'pooping') {
+      ctx.strokeStyle = '#5C4033'; ctx.fillStyle = '#5C4033';
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      if (b.state === 'pooping' || b.state === 'chewing') {
         ctx.beginPath();
         ctx.moveTo(16, -11); ctx.lineTo(22, -9); ctx.lineTo(16, -7);
         ctx.stroke();
       } else if (b.state === 'happy') {
-        ctx.beginPath();
-        ctx.arc(19, -9, 3.5, Math.PI, 0);
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(19, -9, 3.5, Math.PI, 0); ctx.stroke();
       } else if (b.isBlinking) {
-        ctx.beginPath();
-        ctx.moveTo(16, -10); ctx.lineTo(22, -10);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(16, -10); ctx.lineTo(22, -10); ctx.stroke();
       } else {
-        ctx.beginPath();
-        ctx.arc(19, -10, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(20, -11, 1, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(19, -10, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(20, -11, 1, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
       }
 
-      // お鼻
       ctx.beginPath();
       ctx.arc(29, -6, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#FF99B4';
-      ctx.fill();
+      ctx.fillStyle = '#FF99B4'; ctx.fill();
 
       ctx.restore();
 
-      // うんち前の汗マーク・ハッピー時のハート
-      if (b.state === 'pooping') {
+      if (b.state === 'chewing') {
+        ctx.save();
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#C94A6A';
+        ctx.fillText('ガジガジ! タップで止めて', b.x, b.y - 38);
+        ctx.restore();
+      } else if (b.state === 'pooping') {
         ctx.save();
         ctx.font = '16px sans-serif';
         ctx.fillText('💦', b.x + b.dir * 26, b.y - 26);
@@ -2159,16 +2355,11 @@
     function drawUpEar(bodyColor, innerColor, outlineColor) {
       ctx.beginPath();
       ctx.ellipse(0, -14, 7, 17, 0, 0, Math.PI * 2);
-      ctx.fillStyle = bodyColor;
-      ctx.fill();
-      ctx.strokeStyle = outlineColor;
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
+      ctx.fillStyle = bodyColor; ctx.fill();
+      ctx.strokeStyle = outlineColor; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.beginPath();
       ctx.ellipse(0, -13, 3.5, 11, 0, 0, Math.PI * 2);
-      ctx.fillStyle = innerColor;
-      ctx.fill();
+      ctx.fillStyle = innerColor; ctx.fill();
     }
 
     function drawItem(it) {
@@ -2198,7 +2389,6 @@
     }
 
     function drawAtmosphereAndLighting() {
-      // 斜めに差し込む日差し（朝・夕方）
       if (currentTimeProgress < 1.35) {
         const sunAlpha = Math.max(0, 1 - currentTimeProgress * 0.7);
         const sunColor = currentTimeProgress < 0.5
@@ -2207,29 +2397,22 @@
         ctx.save();
         ctx.fillStyle = sunColor;
         ctx.beginPath();
-        ctx.moveTo(width * 0.12, 0);
-        ctx.lineTo(width * 0.48, 0);
-        ctx.lineTo(width * 0.85, height);
-        ctx.lineTo(width * 0.35, height);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(width * 0.12, 0); ctx.lineTo(width * 0.48, 0);
+        ctx.lineTo(width * 0.85, height); ctx.lineTo(width * 0.35, height);
+        ctx.closePath(); ctx.fill();
         ctx.restore();
       }
 
-      // 夕方〜夜の色温度オーバーレイ
       if (currentTimeProgress > 0.05) {
         ctx.save();
         if (currentTimeProgress <= 1) {
-          // 朝 → 夕方（オレンジ）
           ctx.fillStyle = `rgba(255, 130, 60, ${currentTimeProgress * 0.18})`;
           ctx.fillRect(0, 0, width, height);
         } else {
-          // 夕方 → 夜（紺紫＋温かい間接照明）
           const nightFactor = currentTimeProgress - 1;
           ctx.fillStyle = `rgba(25, 28, 68, ${0.15 + nightFactor * 0.34})`;
           ctx.fillRect(0, 0, width, height);
 
-          // 中央を柔らかく照らす温かい間接照明
           const lampGrad = ctx.createRadialGradient(width * 0.5, height * 0.5, 40, width * 0.5, height * 0.5, Math.min(width, height) * 0.65);
           lampGrad.addColorStop(0, `rgba(255, 220, 145, ${0.28 * nightFactor})`);
           lampGrad.addColorStop(1, 'rgba(255, 220, 145, 0)');
@@ -2239,34 +2422,41 @@
         ctx.restore();
       }
 
-      // 漂うダストパーティクル
-      dustMotes.forEach(m => {
+      dustMotes.forEach((m, idx) => {
         ctx.save();
         ctx.globalAlpha = m.alpha * (currentTimeProgress > 1.3 ? 0.55 : 0.9);
-        ctx.fillStyle = currentTimeProgress > 1.3 ? '#FFF3B0' : '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (saveData.equippedTheme === 'garden' && idx % 3 === 0) {
+          ctx.fillStyle = '#FFD1DC';
+          ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r * 1.4, m.r * 0.8, m.phase, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = currentTimeProgress > 1.3 ? '#FFF3B0' : '#FFFFFF';
+          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
       });
     }
 
     function drawSweepCursor() {
       if (gameState !== 'playing' || !pointer.active) return;
+      const tool = getEquippedToolDef();
 
-      sweepTrails.forEach(t => {
+      sweepTrails.forEach((t, idx) => {
         ctx.save();
-        ctx.globalAlpha = t.life / 0.25;
+        ctx.globalAlpha = t.life / 0.28;
         ctx.beginPath();
-        ctx.arc(t.x, t.y, robotTimer > 0 ? 30 : 15, 0, Math.PI * 2);
-        ctx.fillStyle = robotTimer > 0 ? '#95D5B2' : '#FFE5EC';
+        ctx.arc(t.x, t.y, robotTimer > 0 ? 30 : 15 + tool.bonusRadius * 0.35, 0, Math.PI * 2);
+        if (t.color === 'rainbow') {
+          ctx.fillStyle = `hsl(${(idx * 45 + elapsedTime * 240) % 360}, 90%, 75%)`;
+        } else {
+          ctx.fillStyle = robotTimer > 0 ? '#95D5B2' : t.color;
+        }
         ctx.fill();
         ctx.restore();
       });
 
       ctx.save();
       ctx.translate(pointer.x, pointer.y);
-      const r = robotTimer > 0 ? 88 : 38;
+      const r = (robotTimer > 0 ? 88 : 38) + tool.bonusRadius;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.strokeStyle = robotTimer > 0 ? 'rgba(64, 145, 108, 0.55)' : 'rgba(255, 143, 171, 0.48)';
@@ -2275,7 +2465,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // お掃除ロボ稼働時の吸引渦
       if (robotTimer > 0) {
         ctx.rotate(elapsedTime * 6);
         ctx.strokeStyle = 'rgba(116, 198, 157, 0.55)';
@@ -2291,7 +2480,7 @@
       ctx.font = pointer.down ? '30px sans-serif' : '26px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(robotTimer > 0 ? '🤖' : '🧹', 0, 0);
+      ctx.fillText(robotTimer > 0 ? '🤖' : tool.icon, 0, 0);
       ctx.restore();
     }
 
@@ -2300,12 +2489,9 @@
         ctx.save();
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
-        if (pt.shape === 'star') {
-          drawStar(ctx, pt.x, pt.y, 5, pt.size, pt.size * 0.45);
-        } else {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.size * 0.65, 0, Math.PI * 2);
-          ctx.fill();
+        if (pt.shape === 'star') drawStar(ctx, pt.x, pt.y, 5, pt.size, pt.size * 0.45);
+        else {
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 0.65, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       });
@@ -2369,10 +2555,8 @@
       if (!lastTimestamp) lastTimestamp = timestamp;
       const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
       lastTimestamp = timestamp;
-
       update(dt);
       render();
-
       animationFrameId = requestAnimationFrame(gameLoop);
     }
 
@@ -2389,17 +2573,14 @@
     canvas.addEventListener('pointerdown', (e) => {
       initAudio();
       const pos = getCanvasCoords(e.clientX, e.clientY);
-      pointer.x = pos.x;
-      pointer.y = pos.y;
-      pointer.active = true;
-      pointer.down = true;
+      pointer.x = pos.x; pointer.y = pos.y;
+      pointer.active = true; pointer.down = true;
       performSweepAt(pos.x, pos.y);
     });
 
     canvas.addEventListener('pointermove', (e) => {
       const pos = getCanvasCoords(e.clientX, e.clientY);
-      pointer.x = pos.x;
-      pointer.y = pos.y;
+      pointer.x = pos.x; pointer.y = pos.y;
       pointer.active = true;
       if (pointer.down || robotTimer > 0) performSweepAt(pos.x, pos.y);
     });
@@ -2419,11 +2600,9 @@
       modeChallengeBtn.classList.remove('active');
     });
 
-    // 時間帯ボタン
     document.querySelectorAll('.time-btn').forEach(btn => {
       if (btn.dataset.time === saveData.timePref) btn.classList.add('active');
       else btn.classList.remove('active');
-
       btn.addEventListener('click', () => {
         saveData.timePref = btn.dataset.time;
         persistSaveData();
@@ -2432,7 +2611,6 @@
       });
     });
 
-    // ショップ開閉・タブ
     openShopFromTitleBtn.addEventListener('click', openShop);
     openShopFromResultBtn.addEventListener('click', openShop);
     closeShopBtn.addEventListener('click', () => {
@@ -2459,13 +2637,11 @@
       soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
-    // リザルト共有テキスト生成
     function buildShareText() {
       const modeName = gameMode === 'challenge' ? '60秒チャレンジ' : 'エンドレス';
-      return `🐰うさぎのころころ大掃除！（${modeName}）\nスコア: ${score.toLocaleString()}点（${lastResultRank}ランク：${lastResultTitle}）\nお掃除した数: ${cleanedCount}個 / 最大コンボ: ${maxCombo}\n累計お掃除: ${saveData.totalCleaned.toLocaleString()}個\n#うさぎのころころ大掃除`;
+      return `🐰うさぎのころころ大掃除！Ver 2.1（${modeName}）\nスコア: ${score.toLocaleString()}点（${lastResultRank}ランク：${lastResultTitle}）\nお掃除した数: ${cleanedCount}個 / 最大コンボ: ${maxCombo}\n累計お掃除: ${saveData.totalCleaned.toLocaleString()}個\n#うさぎのころころ大掃除`;
     }
 
-    // ワンタップコピー（iframe対応の execCommand を使用）
     copyResultBtn.addEventListener('click', () => {
       const text = buildShareText();
       try {
@@ -2489,7 +2665,6 @@
       }
     });
 
-    // X（旧Twitter）シェア
     shareXBtn.addEventListener('click', () => {
       const text = encodeURIComponent(buildShareText());
       window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank', 'noopener,noreferrer');
