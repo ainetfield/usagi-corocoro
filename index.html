@@ -3,2680 +3,1284 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#FFF8EE">
+  <meta name="theme-color" content="#ffeedb">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="うさぎ大掃除">
   <meta name="description" content="ぴょんぴょん跳ねるうさぎのうんち・盲腸便・おしっこを爽快にお掃除して、柱ガジガジを止めながらコインでお部屋デコ＆うさぎをお迎えするブラウザゲーム！">
-  <title>うさぎのころころ大掃除！ Ver 2.1</title>
+  <title>うさぎのころころ大掃除！ Ver 2.2</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
     body {
-      font-family: 'M PLUS Rounded 1c', sans-serif;
-      background-color: #FFF8EE;
-      color: #5C4033;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      touch-action: none;
-      height: 100vh;
-      height: 100dvh;
-      display: flex;
-      flex-direction: column;
+      margin: 0; padding: 0; overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', sans-serif;
+      background: #f7ead9; color: #5c4033;
     }
-
-    .room-wrapper {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      background-color: #FDEBD0;
-      box-shadow: inset 0 0 40px rgba(139, 90, 43, 0.15);
+    canvas { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+    .glass {
+      background: rgba(255, 252, 247, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px rgba(139, 90, 43, 0.14);
     }
-
-    @keyframes dangerPulse {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(255, 99, 132, 0); }
-      50% { box-shadow: inset 0 0 36px 10px rgba(255, 82, 110, 0.55); }
+    .btn-pop {
+      transition: transform 0.12s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s;
+      box-shadow: 0 4px 0 rgba(120, 72, 36, 0.25);
     }
-    .danger-alert {
-      animation: dangerPulse 0.9s infinite ease-in-out;
-    }
-
-    @keyframes feverPulse {
-      0%, 100% { box-shadow: inset 0 0 28px 6px rgba(255, 215, 0, 0.45); }
-      50% { box-shadow: inset 0 0 40px 10px rgba(255, 140, 180, 0.55); }
-    }
-    .fever-active {
-      animation: feverPulse 0.6s infinite ease-in-out;
-    }
-
-    #gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: none;
-    }
-
-    .glass-card {
-      background: rgba(255, 253, 249, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 4px solid rgba(243, 213, 181, 0.95);
-    }
-
-    .pop-btn {
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
-      box-shadow: 0 4px 0 rgba(139, 90, 43, 0.25);
-    }
-    .pop-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 0 rgba(139, 90, 43, 0.25);
-    }
-    .pop-btn:active {
+    .btn-pop:active {
       transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(139, 90, 43, 0.25);
+      box-shadow: 0 1px 0 rgba(120, 72, 36, 0.25);
     }
-
-    .mode-btn.active, .shop-tab.active, .time-btn.active {
-      background-color: #FF8FAB;
-      color: #ffffff;
-      box-shadow: 0 3px 0 #E06D8A;
+    .modal-scroll::-webkit-scrollbar { width: 6px; }
+    .modal-scroll::-webkit-scrollbar-thumb { background: #e6c7a8; border-radius: 999px; }
+    .fever-border {
+      box-shadow: inset 0 0 0 8px rgba(255, 190, 11, 0.7), inset 0 0 40px rgba(255, 107, 157, 0.45);
+      animation: feverPulse 0.6s infinite alternate;
     }
-
-    @keyframes popIn {
-      0% { transform: scale(0.88); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .modal-card {
-      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    @keyframes wobble {
-      0%, 100% { transform: rotate(-2deg); }
-      50% { transform: rotate(2deg); }
-    }
-    .wobble {
-      animation: wobble 2s infinite ease-in-out;
-    }
-
-    .nice-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .nice-scroll::-webkit-scrollbar-track {
-      background: #F5E6D3;
-      border-radius: 99px;
-    }
-    .nice-scroll::-webkit-scrollbar-thumb {
-      background: #E0B896;
-      border-radius: 99px;
+    @keyframes feverPulse {
+      from { box-shadow: inset 0 0 0 6px rgba(255, 190, 11, 0.6), inset 0 0 30px rgba(255, 107, 157, 0.35); }
+      to   { box-shadow: inset 0 0 0 10px rgba(131, 56, 236, 0.65), inset 0 0 50px rgba(58, 134, 255, 0.45); }
     }
   </style>
 </head>
 <body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="feverOverlay" class="pointer-events-none fixed inset-0 hidden"></div>
 
-  <!-- ===== ヘッダー HUD ===== -->
-  <header class="w-full bg-[#FFFDF9]/90 backdrop-blur-md border-b-4 border-[#F3D5B5] px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 z-20 shadow-sm">
-    <!-- 左：スコア・コイン・コンボ -->
-    <div class="flex items-center gap-1.5 sm:gap-2">
-      <div class="bg-[#FFE5EC] border-2 border-[#FFB3C6] rounded-2xl px-2.5 py-1 flex items-center gap-1">
-        <span class="text-[10px] sm:text-xs font-bold text-[#C94A6A]">スコア</span>
-        <span id="scoreDisplay" class="text-base sm:text-lg font-extrabold text-[#5C4033] tabular-nums">0</span>
+  <!-- HUD（プレイ中） -->
+  <div id="hud" class="pointer-events-none fixed top-0 left-0 right-0 p-2 sm:p-3 flex flex-wrap items-start justify-between gap-2 hidden z-10">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="glass rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+        <span class="text-xs font-bold text-amber-700">スコア</span>
+        <span id="scoreEl" class="text-lg sm:text-xl font-extrabold text-amber-900">0</span>
       </div>
-
-      <div class="bg-[#FFF4E0] border-2 border-[#FFD166] rounded-2xl px-2.5 py-1 flex items-center gap-1" title="にんじんコイン">
-        <span class="text-xs sm:text-sm">🥕</span>
-        <span id="coinDisplay" class="text-sm sm:text-base font-extrabold text-[#C96B16] tabular-nums">0</span>
+      <div class="glass rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+        <span class="text-xs font-bold text-orange-600">🥕</span>
+        <span id="coinRunEl" class="text-base sm:text-lg font-extrabold text-orange-700">0</span>
       </div>
-
-      <div id="comboBadge" class="hidden bg-[#FFF3B0] border-2 border-[#FFD166] rounded-2xl px-2 py-1 items-center gap-1 shadow-sm">
-        <span id="comboCount" class="text-sm sm:text-base font-extrabold text-[#D97706]">0</span>
-        <span class="text-[10px] sm:text-xs font-bold text-[#9A5B13]">コンボ!</span>
+      <div class="glass rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+        <span class="text-xs font-bold text-rose-500">コンボ</span>
+        <span id="comboEl" class="text-base sm:text-lg font-extrabold text-rose-600">0</span>
       </div>
-    </div>
-
-    <!-- 中央：タイマー＆お掃除ゲージ -->
-    <div class="flex items-center gap-2 sm:gap-3 flex-1 justify-center min-w-[140px]">
-      <div id="timerBox" class="bg-[#E0F7F0] border-2 border-[#9ADBC5] rounded-2xl px-2.5 py-1 flex items-center gap-1">
-        <span class="text-xs">⏱️</span>
-        <span id="timerDisplay" class="text-sm sm:text-base font-extrabold text-[#2D6A4F] tabular-nums">60</span>
-        <span class="text-[10px] font-bold text-[#2D6A4F]">秒</span>
+      <div id="timeBox" class="glass rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+        <span class="text-xs font-bold text-sky-600">のこり</span>
+        <span id="timeEl" class="text-base sm:text-lg font-extrabold text-sky-800">60</span>
       </div>
-
-      <div class="flex-1 max-w-[160px] flex flex-col gap-0.5">
-        <div class="flex justify-between text-[10px] font-extrabold text-[#8B6B58] px-1">
-          <span>汚れ</span>
-          <span id="poopCountDisplay" class="tabular-nums">0 / 25</span>
-        </div>
-        <div class="w-full h-3 bg-[#F2E2D2] rounded-full overflow-hidden border border-[#E6CCB2]">
-          <div id="dirtBar" class="h-full bg-[#74C69D] transition-all duration-200 rounded-full" style="width: 0%"></div>
-        </div>
+      <div id="limitBox" class="glass rounded-2xl px-3 py-1.5 flex items-center gap-1.5 hidden">
+        <span class="text-xs font-bold text-purple-600">よごれ</span>
+        <span id="dirtEl" class="text-base sm:text-lg font-extrabold text-purple-800">0/25</span>
       </div>
     </div>
 
-    <!-- 右：時間帯・効果音・タイトル -->
-    <div class="flex items-center gap-1.5">
-      <div id="timeBadge" class="hidden sm:flex items-center gap-1 bg-[#FFF8EE] border-2 border-[#E6CCB2] rounded-xl px-2 py-1 text-xs font-bold text-[#6E4E37]">
-        <span id="timeIcon">☀️</span>
-        <span id="timeLabel">朝</span>
+    <!-- 右側：フィーバーゲージ・サウンド・戻る -->
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <div class="glass rounded-2xl px-2.5 py-1.5 flex flex-col w-24 sm:w-28">
+        <div class="flex justify-between text-[10px] font-bold text-pink-600 mb-0.5">
+          <span>FEVER</span><span id="feverText">0/10</span>
+        </div>
+        <div class="w-full h-2 bg-pink-100 rounded-full overflow-hidden">
+          <div id="feverBar" class="h-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-500 w-0 transition-all duration-150"></div>
+        </div>
       </div>
-      <button id="soundToggleBtn" class="pop-btn bg-[#FFF4E0] border-2 border-[#E6CCB2] rounded-xl px-2.5 py-1.5 text-sm font-bold flex items-center gap-1" title="効果音・BGM ON/OFF">
-        <span id="soundIcon">🔊</span>
+      <button id="muteBtn" class="btn-pop glass rounded-2xl w-10 h-10 flex items-center justify-center text-lg" title="おとON/OFF">🔊</button>
+      <button id="quitBtn" class="btn-pop glass rounded-2xl px-3 h-10 text-xs font-bold text-amber-900">やめる</button>
+    </div>
+
+    <!-- ミニミッション -->
+    <div id="missionBanner" class="w-full flex justify-center mt-0.5">
+      <div class="glass rounded-full px-4 py-1 text-xs sm:text-sm font-bold text-emerald-800 flex items-center gap-2">
+        <span>🎯</span><span id="missionText">うんちを5個そうじしよう！</span>
+        <span id="missionProg" class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-xs">0/5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- タイトル画面 -->
+  <div id="titleScreen" class="fixed inset-0 flex items-center justify-center p-4 z-20 bg-amber-900/15 backdrop-blur-[2px]">
+    <div class="glass rounded-3xl p-5 sm:p-7 max-w-md w-full text-center relative">
+      <div class="text-xs font-extrabold inline-block px-3 py-1 rounded-full bg-pink-100 text-pink-600 mb-2">Ver 2.2 コレクターズ＆ふれあい</div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-amber-900 leading-tight mb-1">
+        🐰 うさぎの<br>ころころ大掃除！
+      </h1>
+      <p class="text-xs sm:text-sm text-amber-800/80 mb-4">
+        うんち・盲腸便・おしっこをスッキリお掃除！<br>
+        柱ガジガジはタップで止めて、ごろんちょはなでなで♪
+      </p>
+
+      <div class="flex justify-center gap-2 mb-4">
+        <div class="bg-orange-100/90 rounded-2xl px-3 py-1.5 text-xs font-bold text-orange-800">
+          🥕 <span id="titleCoins">0</span>
+        </div>
+        <div class="bg-amber-100/90 rounded-2xl px-3 py-1.5 text-xs font-bold text-amber-800">
+          🏆 ハイスコア <span id="titleBest">0</span>
+        </div>
+      </div>
+
+      <!-- モード選択 -->
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button id="modeChallengeBtn" class="btn-pop rounded-2xl py-2.5 text-sm font-extrabold bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 border-2 border-amber-500">
+          ⏱ 60秒チャレンジ
+        </button>
+        <button id="modeEndlessBtn" class="btn-pop rounded-2xl py-2.5 text-sm font-extrabold bg-white/80 text-amber-900 border-2 border-amber-200">
+          ♾ エンドレス
+        </button>
+      </div>
+
+      <!-- 時間帯選択 -->
+      <div class="flex items-center justify-center gap-1.5 mb-4 text-xs font-bold">
+        <span class="text-amber-800">じかんたい:</span>
+        <button data-tod="auto" class="tod-btn px-2.5 py-1 rounded-full bg-amber-400 text-amber-950">🔄自動</button>
+        <button data-tod="morning" class="tod-btn px-2.5 py-1 rounded-full bg-white/80 text-amber-800">☀️朝</button>
+        <button data-tod="evening" class="tod-btn px-2.5 py-1 rounded-full bg-white/80 text-amber-800">🌇夕</button>
+        <button data-tod="night" class="tod-btn px-2.5 py-1 rounded-full bg-white/80 text-amber-800">🌙夜</button>
+      </div>
+
+      <button id="startBtn" class="btn-pop w-full py-3.5 rounded-2xl text-lg font-extrabold text-white bg-gradient-to-r from-pink-400 via-rose-400 to-orange-400 mb-3">
+        ✨ おそうじスタート！
       </button>
-      <button id="resetBtn" class="pop-btn bg-[#FDE2E4] border-2 border-[#F7B2B7] rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-[#8A3B46]" title="タイトルへ戻る">
-        🏠
-      </button>
-    </div>
-  </header>
 
-  <!-- ===== ゲームエリア ===== -->
-  <main id="roomWrapper" class="room-wrapper">
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- フィーバー／効果中 バナー -->
-    <div id="statusBanner" class="pointer-events-none hidden absolute top-3 left-1/2 -translate-x-1/2 bg-[#FFE066] border-2 border-[#FFF3B0] text-[#7A4B00] font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-md whitespace-nowrap z-10">
-      ✨ お掃除フィーバー中！ ✨
-    </div>
-
-    <!-- 危険警告アイコン -->
-    <div id="warningBadge" class="pointer-events-none hidden absolute top-3 right-3 bg-[#FF5C8A] text-white font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-md animate-bounce z-10">
-      ⚠️ お部屋がいっぱい！
-    </div>
-
-    <!-- ===== スタート画面（オーバーレイ） ===== -->
-    <div id="startOverlay" class="absolute inset-0 bg-[#FFF8EE]/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-30">
-      <div class="modal-card glass-card rounded-3xl p-4 sm:p-6 max-w-md w-full text-center shadow-xl max-h-[92dvh] overflow-y-auto nice-scroll">
-        <div class="wobble inline-block bg-[#FFE5EC] text-[#C94A6A] font-extrabold text-[11px] px-3 py-1 rounded-full mb-1.5 border border-[#FFB3C6]">
-          Ver 2.1 リアルうさぎ生活アップデート
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#5C4033] mb-1 leading-tight">
-          🐰 うさぎのころころ大掃除！
-        </h1>
-        <p class="text-xs text-[#8B6B58] mb-3 font-medium">
-          うんち・盲腸便・おしっこをピカピカにお掃除！<br>柱ガジガジもタップで止めておもちゃをあげよう♪
-        </p>
-
-        <!-- ハイスコア＆コイン＆累計掃除数 -->
-        <div class="grid grid-cols-3 gap-1.5 mb-3">
-          <div class="bg-[#FFF4E0] border-2 border-[#E6CCB2] rounded-2xl py-1.5 px-1">
-            <div class="text-[10px] font-bold text-[#8B5E3C]">👑 ハイスコア</div>
-            <div id="bestScoreDisplay" class="text-sm sm:text-base font-extrabold text-[#D97706] tabular-nums">0</div>
-          </div>
-          <div class="bg-[#FFF4E0] border-2 border-[#FFD166] rounded-2xl py-1.5 px-1">
-            <div class="text-[10px] font-bold text-[#9A5B13]">🥕 コイン</div>
-            <div id="titleCoinDisplay" class="text-sm sm:text-base font-extrabold text-[#C96B16] tabular-nums">0</div>
-          </div>
-          <div class="bg-[#E0F7F0] border-2 border-[#9ADBC5] rounded-2xl py-1.5 px-1">
-            <div class="text-[10px] font-bold text-[#2D6A4F]">🧹 累計お掃除</div>
-            <div id="totalCleanedDisplay" class="text-sm sm:text-base font-extrabold text-[#2D6A4F] tabular-nums">0</div>
-          </div>
-        </div>
-
-        <!-- モード切替 -->
-        <div class="flex bg-[#F2E2D2] p-1 rounded-2xl mb-2.5 gap-1">
-          <button id="modeChallenge" class="mode-btn active flex-1 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6E4E37] transition-all">
-            ⏱️ 60秒チャレンジ
-          </button>
-          <button id="modeEndless" class="mode-btn flex-1 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6E4E37] transition-all">
-            ♾️ エンドレス
-          </button>
-        </div>
-
-        <!-- 時間帯選択 -->
-        <div class="mb-3">
-          <div class="text-[10px] font-bold text-[#8B6B58] mb-1">お部屋のじかんたい</div>
-          <div class="grid grid-cols-4 bg-[#F2E2D2] p-1 rounded-2xl gap-1">
-            <button data-time="auto" class="time-btn active py-1 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">🔄 自動</button>
-            <button data-time="morning" class="time-btn py-1 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">☀️ 朝</button>
-            <button data-time="evening" class="time-btn py-1 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">🌇 夕方</button>
-            <button data-time="night" class="time-btn py-1 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">🌙 夜</button>
-          </div>
-        </div>
-
-        <!-- ギミック紹介 -->
-        <div class="grid grid-cols-4 gap-1 text-[10px] font-bold text-[#6E4E37] mb-3.5">
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
-            <div class="text-sm">💩✨</div>
-            <div>黄金</div>
-            <div class="text-[#C97A00] text-[9px]">+10🥕</div>
-          </div>
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
-            <div class="text-sm">🍇</div>
-            <div>盲腸便</div>
-            <div class="text-[#2D6A4F] text-[9px]">こする!</div>
-          </div>
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
-            <div class="text-sm">💧</div>
-            <div>おしっこ</div>
-            <div class="text-[#2B7A9E] text-[9px]">拭く!</div>
-          </div>
-          <div class="bg-[#FFF8EE] border border-[#EADBC8] rounded-xl p-1">
-            <div class="text-sm">🪵</div>
-            <div>ガジガジ</div>
-            <div class="text-[#C94A6A] text-[9px]">止める!</div>
-          </div>
-        </div>
-
-        <button id="startBtn" class="pop-btn w-full bg-[#FF8FAB] hover:bg-[#FF7597] text-white font-extrabold text-lg py-3 rounded-2xl border-b-4 border-[#E06D8A] mb-2.5">
-          お掃除スタート！
+      <div class="grid grid-cols-2 gap-2">
+        <button id="openShopBtn" class="btn-pop py-2.5 rounded-2xl text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">
+          🛍 ショップ＆図鑑
         </button>
-
-        <button id="openShopFromTitleBtn" class="pop-btn w-full bg-[#FFE066] hover:bg-[#FFD43B] text-[#6E4E37] font-extrabold text-sm py-2.5 rounded-2xl border-b-4 border-[#E0B000] flex items-center justify-center gap-1.5">
-          <span>🛍️</span>
-          <span>ショップ＆道具・お部屋テーマ・図鑑</span>
+        <button id="openAchieveBtn" class="btn-pop py-2.5 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">
+          🏆 実績バッジ
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- ===== リザルト画面（オーバーレイ） ===== -->
-    <div id="resultOverlay" class="hidden absolute inset-0 bg-[#FFF8EE]/70 backdrop-blur-sm flex items-center justify-center p-4 z-30">
-      <div class="modal-card glass-card rounded-3xl p-5 sm:p-6 max-w-md w-full text-center shadow-xl">
-        <div id="resultReason" class="inline-block bg-[#E0F7F0] text-[#2D6A4F] font-extrabold text-xs px-3 py-1 rounded-full mb-2 border border-[#9ADBC5]">
-          タイムアップ！おつかれさま！
+  <!-- ショップ＆図鑑＆実績モーダル -->
+  <div id="shopModal" class="fixed inset-0 hidden items-center justify-center p-3 z-30 bg-amber-950/35 backdrop-blur-sm">
+    <div class="glass rounded-3xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 pb-2 flex items-center justify-between border-b border-amber-200/70">
+        <div class="flex items-center gap-2">
+          <h2 class="text-lg font-extrabold text-amber-900">🛍 おみせ＆コレクション</h2>
+          <span class="bg-orange-100 text-orange-800 rounded-full px-3 py-0.5 text-sm font-extrabold">🥕 <span id="shopCoins">0</span></span>
         </div>
+        <button id="closeShopBtn" class="btn-pop w-9 h-9 rounded-full bg-white text-amber-900 font-extrabold">✕</button>
+      </div>
+      <!-- タブ -->
+      <div class="flex gap-1.5 px-3 pt-2 pb-2 overflow-x-auto text-xs font-extrabold">
+        <button data-tab="tools" class="shop-tab shrink-0 px-3 py-1.5 rounded-full bg-amber-400 text-amber-950">🧹 お掃除道具</button>
+        <button data-tab="themes" class="shop-tab shrink-0 px-3 py-1.5 rounded-full bg-white/80 text-amber-800">🏡 床テーマ</button>
+        <button data-tab="rugs" class="shop-tab shrink-0 px-3 py-1.5 rounded-full bg-white/80 text-amber-800">🧶 ラグ</button>
+        <button data-tab="furns" class="shop-tab shrink-0 px-3 py-1.5 rounded-full bg-white/80 text-amber-800">🧸 家具・おもちゃ</button>
+        <button data-tab="bunnies" class="shop-tab shrink-0 px-3 py-1.5 rounded-full bg-white/80 text-amber-800">🐰 うさぎ図鑑</button>
+        <button data-tab="achieves" class="shop-tab shrink-0 px-3 py-1.5 rounded-full bg-white/80 text-amber-800">🏆 実績</button>
+      </div>
+      <div id="shopContent" class="modal-scroll p-3 pt-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5 flex-1"></div>
+    </div>
+  </div>
 
-        <div class="flex items-center justify-center gap-3 mb-2">
-          <div id="resultRank" class="w-16 h-16 rounded-2xl bg-[#FFF3B0] border-4 border-[#FFD166] flex items-center justify-center text-4xl font-extrabold text-[#D97706] shadow-inner">
-            A
-          </div>
-          <div class="text-left">
-            <div class="text-xs font-bold text-[#8B6B58]">あなたの称号</div>
-            <div id="resultTitle" class="text-lg sm:text-xl font-extrabold text-[#5C4033]">ピカピカ名人！</div>
-          </div>
-        </div>
+  <!-- リザルト画面 -->
+  <div id="resultModal" class="fixed inset-0 hidden items-center justify-center p-4 z-30 bg-amber-950/35 backdrop-blur-sm">
+    <div class="glass rounded-3xl p-6 max-w-sm w-full text-center">
+      <div class="text-sm font-bold text-pink-600 mb-1">おそうじおつかれさま！</div>
+      <div id="resultRank" class="text-5xl font-extrabold text-amber-500 drop-shadow mb-1">A</div>
+      <div id="resultTitle" class="text-base font-extrabold text-amber-900 mb-3">ぴかぴか名人</div>
 
-        <div class="bg-[#FFF4E0] border-2 border-[#E6CCB2] rounded-2xl p-3.5 my-3 space-y-1.5">
-          <div class="flex justify-between items-center border-b border-[#E6CCB2] pb-1.5">
-            <span class="text-sm font-bold text-[#8B5E3C]">スコア</span>
-            <span id="finalScore" class="text-2xl font-extrabold text-[#C94A6A] tabular-nums">0</span>
-          </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="font-bold text-[#8B5E3C]">お掃除した数</span>
-            <span id="finalCleaned" class="font-extrabold text-[#5C4033] tabular-nums">0 個</span>
-          </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="font-bold text-[#8B5E3C]">最大コンボ</span>
-            <span id="finalMaxCombo" class="font-extrabold text-[#D97706] tabular-nums">0 コンボ</span>
-          </div>
-          <div class="flex justify-between items-center text-sm bg-[#FFFDF9] rounded-xl px-2.5 py-1.5 border border-[#FFD166]">
-            <span class="font-bold text-[#9A5B13]">獲得コイン</span>
-            <span id="finalEarnedCoins" class="font-extrabold text-[#C96B16] tabular-nums">+0 🥕</span>
-          </div>
-          <div id="newRecordBadge" class="hidden bg-[#FFE5EC] text-[#C94A6A] font-extrabold text-xs py-1 rounded-full mt-1">
-            🎉 ハイスコア更新！ 🎉
-          </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-bold mb-4">
+        <div class="bg-white/80 rounded-2xl p-2.5">
+          <div class="text-amber-700">スコア</div>
+          <div id="resScore" class="text-xl font-extrabold text-amber-900">0</div>
         </div>
-
-        <div class="flex gap-2 mb-2">
-          <button id="backToTitleBtn" class="pop-btn flex-1 bg-[#FFF4E0] text-[#6E4E37] border-2 border-[#E6CCB2] font-extrabold text-sm py-2.5 rounded-2xl">
-            タイトルへ
-          </button>
-          <button id="retryBtn" class="pop-btn flex-[2] bg-[#74C69D] hover:bg-[#52B788] text-white font-extrabold text-base py-2.5 rounded-2xl border-b-4 border-[#40916C]">
-            もう一回あそぶ！
-          </button>
+        <div class="bg-white/80 rounded-2xl p-2.5">
+          <div class="text-orange-600">かくとく🥕</div>
+          <div id="resCoins" class="text-xl font-extrabold text-orange-700">+0</div>
         </div>
-        <button id="openShopFromResultBtn" class="pop-btn w-full bg-[#FFE066] hover:bg-[#FFD43B] text-[#6E4E37] font-extrabold text-xs sm:text-sm py-2 rounded-2xl border-b-4 border-[#E0B000] mb-2">
-          🛍️ コインでショップ＆デコを見る
-        </button>
-        <div class="flex gap-2">
-          <button id="copyResultBtn" class="pop-btn flex-1 bg-[#E0F7F0] hover:bg-[#CCF0E5] text-[#2D6A4F] border-2 border-[#9ADBC5] font-extrabold text-xs py-2 rounded-2xl">
-            📋 結果をコピー
-          </button>
-          <button id="shareXBtn" class="pop-btn flex-1 bg-[#2B3A67] hover:bg-[#1F2A4C] text-white font-extrabold text-xs py-2 rounded-2xl border-b-2 border-[#151C36]">
-            𝕏 シェアする
-          </button>
+        <div class="bg-white/80 rounded-2xl p-2.5">
+          <div class="text-emerald-700">おそうじ数</div>
+          <div id="resCleaned" class="text-lg font-extrabold text-emerald-800">0</div>
         </div>
-        <div id="shareToast" class="hidden mt-2 text-[11px] font-extrabold text-[#2D6A4F] bg-[#E0F7F0] border border-[#9ADBC5] rounded-xl py-1 px-2">
-          クリップボードにコピーしました！
+        <div class="bg-white/80 rounded-2xl p-2.5">
+          <div class="text-rose-600">最大コンボ</div>
+          <div id="resCombo" class="text-lg font-extrabold text-rose-700">0</div>
         </div>
       </div>
-    </div>
 
-    <!-- ===== ショップ＆お部屋デコ・うさぎ図鑑モーダル ===== -->
-    <div id="shopOverlay" class="hidden absolute inset-0 bg-[#FFF8EE]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-40">
-      <div class="modal-card glass-card rounded-3xl p-4 sm:p-5 max-w-lg w-full shadow-2xl flex flex-col max-h-[90dvh]">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-[#5C4033]">🛍️ ショップ＆うさぎ図鑑</h2>
-            <p class="text-[11px] font-bold text-[#8B6B58]">お掃除道具やお部屋テーマを着せ替えよう！</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <div class="bg-[#FFF4E0] border-2 border-[#FFD166] rounded-full px-3 py-1 flex items-center gap-1">
-              <span>🥕</span>
-              <span id="shopCoinDisplay" class="font-extrabold text-sm text-[#C96B16] tabular-nums">0</span>
-            </div>
-            <button id="closeShopBtn" class="pop-btn bg-[#FDE2E4] border-2 border-[#F7B2B7] rounded-full w-8 h-8 flex items-center justify-center font-extrabold text-[#8A3B46]">
-              ✕
-            </button>
-          </div>
-        </div>
+      <div class="flex gap-2 mb-3">
+        <button id="copyShareBtn" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900">📋 結果をコピー</button>
+        <button id="xShareBtn" class="btn-pop flex-1 py-2 rounded-xl text-xs font-extrabold bg-sky-500 text-white">𝕏 シェアする</button>
+      </div>
+      <div id="copyMsg" class="text-xs font-bold text-emerald-700 h-4 mb-2"></div>
 
-        <!-- タブ（5カテゴリ） -->
-        <div class="flex flex-wrap bg-[#F2E2D2] p-1 rounded-2xl mb-3 gap-1">
-          <button data-tab="tools" class="shop-tab active flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
-            🧹 道具
-          </button>
-          <button data-tab="themes" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
-            🏡 床
-          </button>
-          <button data-tab="rugs" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
-            🧶 ラグ
-          </button>
-          <button data-tab="furniture" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
-            🪑 家具
-          </button>
-          <button data-tab="bunnies" class="shop-tab flex-1 min-w-[60px] py-1.5 rounded-xl text-[11px] font-extrabold text-[#6E4E37] transition-all">
-            🐰 図鑑
-          </button>
-        </div>
-
-        <div id="shopItemsContainer" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1">
-          <!-- JSで動的生成 -->
-        </div>
-
-        <div id="shopToast" class="hidden mt-2 text-center text-xs font-extrabold py-1.5 px-3 rounded-xl bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]">
-          購入しました！
-        </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="retryBtn" class="btn-pop py-3 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-pink-400 to-orange-400">もう一回！</button>
+        <button id="backTitleBtn" class="btn-pop py-3 rounded-2xl text-sm font-extrabold bg-white text-amber-900 border border-amber-200">タイトルへ</button>
       </div>
     </div>
-  </main>
+  </div>
 
-  <script>
-    /**
-     * ============================================================
-     *  うさぎのころころ大掃除！ Ver 2.1（完全単一ファイル版）
-     *  - おしっこ拭き取りギミック / 柱ガジガジ防止ギミック
-     *  - お掃除道具スキン / お部屋床テーマ / 家具デコ増量
-     *  - 盲腸便ギミック / オルゴールBGM / ショップ＆図鑑 / シェア
-     * ============================================================
-     */
+  <!-- トースト通知 -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 glass rounded-full px-5 py-2 text-sm font-extrabold text-amber-900 opacity-0 transition-opacity duration-300 z-40"></div>
 
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const roomWrapper = document.getElementById('roomWrapper');
+<script>
+(() => {
+  'use strict';
 
-    const scoreDisplay = document.getElementById('scoreDisplay');
-    const coinDisplay = document.getElementById('coinDisplay');
-    const titleCoinDisplay = document.getElementById('titleCoinDisplay');
-    const shopCoinDisplay = document.getElementById('shopCoinDisplay');
-    const totalCleanedDisplay = document.getElementById('totalCleanedDisplay');
-    const comboBadge = document.getElementById('comboBadge');
-    const comboCount = document.getElementById('comboCount');
-    const timerBox = document.getElementById('timerBox');
-    const timerDisplay = document.getElementById('timerDisplay');
-    const poopCountDisplay = document.getElementById('poopCountDisplay');
-    const dirtBar = document.getElementById('dirtBar');
-    const statusBanner = document.getElementById('statusBanner');
-    const warningBadge = document.getElementById('warningBadge');
-    const timeIcon = document.getElementById('timeIcon');
-    const timeLabel = document.getElementById('timeLabel');
+  // ===== カタログ定義 =====
+  const TOOLS = [
+    { id: 'glove', name: 'パステルてぶくろ', icon: '🧤', cost: 0, desc: '基本のお掃除てぶくろ', color: '#ff9ebb', radiusBonus: 0 },
+    { id: 'broom', name: 'ミニほうき', icon: '🧹', cost: 60, desc: '木のぬくもり砂ぼこり', color: '#e6b87a', radiusBonus: 8 },
+    { id: 'feather', name: 'ふわふわ羽ぼうき', icon: '🪶', cost: 120, desc: '羽が舞うやさしい軌跡', color: '#a2d2ff', radiusBonus: 12 },
+    { id: 'rainbow', name: '虹色マジックモップ', icon: '🌈', cost: 220, desc: '虹リボン＆キラキラ増量', color: '#ff6b9d', radiusBonus: 18 },
+    { id: 'vacuum', name: '吸引おそうじ機', icon: '🌀', cost: 350, desc: '渦を巻いて広範囲を吸引！', color: '#70d6ff', radiusBonus: 28 },
+  ];
 
-    const startOverlay = document.getElementById('startOverlay');
-    const resultOverlay = document.getElementById('resultOverlay');
-    const shopOverlay = document.getElementById('shopOverlay');
-    const shopItemsContainer = document.getElementById('shopItemsContainer');
-    const shopToast = document.getElementById('shopToast');
-    const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+  const THEMES = [
+    { id: 'wood', name: 'ナチュラル木目', icon: '🪵', cost: 0, bg: '#f2dcc0', line: '#e2c29d' },
+    { id: 'tatami', name: '和風たたみ部屋', icon: '🍵', cost: 120, bg: '#dce6b8', line: '#b8c98a' },
+    { id: 'garden', name: 'ガーデン芝生', icon: '🍀', cost: 180, bg: '#c9e8b8', line: '#a7d690' },
+    { id: 'pastel', name: 'パステルタイル', icon: '🍬', cost: 240, bg: '#fde8f0', line: '#f5d0e0' },
+    { id: 'moon', name: 'お月見ナイト', icon: '🌕', cost: 320, bg: '#2b3252', line: '#3b446e' },
+  ];
 
-    const modeChallengeBtn = document.getElementById('modeChallenge');
-    const modeEndlessBtn = document.getElementById('modeEndless');
-    const startBtn = document.getElementById('startBtn');
-    const retryBtn = document.getElementById('retryBtn');
-    const backToTitleBtn = document.getElementById('backToTitleBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const soundToggleBtn = document.getElementById('soundToggleBtn');
-    const soundIcon = document.getElementById('soundIcon');
-    const openShopFromTitleBtn = document.getElementById('openShopFromTitleBtn');
-    const openShopFromResultBtn = document.getElementById('openShopFromResultBtn');
-    const closeShopBtn = document.getElementById('closeShopBtn');
-    const copyResultBtn = document.getElementById('copyResultBtn');
-    const shareXBtn = document.getElementById('shareXBtn');
-    const shareToast = document.getElementById('shareToast');
-    const resultReason = document.getElementById('resultReason');
-    const resultRank = document.getElementById('resultRank');
-    const resultTitle = document.getElementById('resultTitle');
-    const finalScore = document.getElementById('finalScore');
-    const finalCleaned = document.getElementById('finalCleaned');
-    const finalMaxCombo = document.getElementById('finalMaxCombo');
-    const finalEarnedCoins = document.getElementById('finalEarnedCoins');
-    const newRecordBadge = document.getElementById('newRecordBadge');
+  const RUGS = [
+    { id: 'pink', name: 'ももいろラグ', icon: '🌸', cost: 0, color: '#ffd6e0', stitch: '#ff9ebb' },
+    { id: 'mint', name: 'ミントラグ', icon: '🌿', cost: 50, color: '#d0f4de', stitch: '#7ad8a4' },
+    { id: 'cream', name: 'ミルクティーラグ', icon: '☕', cost: 80, color: '#f5e6d3', stitch: '#d6b48c' },
+    { id: 'star', name: 'スターリーラグ', icon: '✨', cost: 150, color: '#cde7ff', stitch: '#6aaeff' },
+  ];
 
-    const MAX_POOPS = 25;
-    const CHALLENGE_TIME = 60;
-    const SAVE_KEY = 'usagi_poop_game_save_v2';
+  const FURNS = [
+    { id: 'tulip', name: 'チューリップ鉢', icon: '🌷', cost: 60, x: 0.14, y: 0.24 },
+    { id: 'cushion', name: 'にんじんクッション', icon: '🥕', cost: 90, x: 0.86, y: 0.28 },
+    { id: 'house', name: 'ラビットハウス', icon: '🏠', cost: 160, x: 0.14, y: 0.78 },
+    { id: 'tunnel', name: 'うさぎトンネル', icon: '🚇', cost: 180, x: 0.82, y: 0.76 },
+    { id: 'feeder', name: '牧草フィーダー', icon: '🌾', cost: 120, x: 0.50, y: 0.16 },
+    { id: 'apple', name: 'かじり木りんご枝', icon: '🍎', cost: 85, x: 0.30, y: 0.20 },
+    { id: 'flowerball', name: 'お花のボール', icon: '🌼', cost: 110, x: 0.70, y: 0.20 },
+    { id: 'ring', name: '木製ガジガジリング', icon: '⭕', cost: 130, x: 0.32, y: 0.82 },
+    { id: 'dango', name: 'お月見だんご', icon: '🍡', cost: 150, x: 0.68, y: 0.82 },
+  ];
 
-    /**
-     * ============================================================
-     *  カタログ定義（お掃除道具・お部屋テーマ・ラグ・家具・うさぎ図鑑）
-     * ============================================================
-     */
-    const TOOL_CATALOG = [
-      { id: 'glove', name: 'てぶくろ', icon: '🧤', desc: '基本のお掃除てぶくろ', price: 0, trail: '#FFE5EC', bonusRadius: 0 },
-      { id: 'broom', name: 'ミニほうき', icon: '🧹', desc: '木のぬくもりと軽い掃き心地', price: 50, trail: '#F5D6B5', bonusRadius: 6 },
-      { id: 'feather', name: 'ふわふわ羽ぼうき', icon: '🪶', desc: '羽が舞う可愛らしい軌跡', price: 110, trail: '#E8F4FF', bonusRadius: 10 },
-      { id: 'rainbow', name: '虹色マジックモップ', icon: '🌈', desc: 'キラキラの虹色リボン軌跡！', price: 190, trail: 'rainbow', bonusRadius: 14 },
-      { id: 'vacuum', name: '吸引おそうじ機', icon: '🌀', desc: '掃除範囲が大きくアップ！', price: 280, trail: '#95D5B2', bonusRadius: 22 }
-    ];
+  const BUNNIES = [
+    { id: 'white', name: 'しろ（立ち耳）', cost: 0, body: '#fffaf5', ear: '#ffd6e0', lop: false, pattern: 'none' },
+    { id: 'choco', name: 'ちゃちゃ（垂れ耳）', cost: 0, body: '#c69c72', ear: '#a67b5b', lop: true, pattern: 'none' },
+    { id: 'gray', name: 'ごまふ（立ち耳）', cost: 0, body: '#cfd4dc', ear: '#a8b0bc', lop: false, pattern: 'none' },
+    { id: 'angora', name: 'ふわふわアンゴラ', cost: 120, body: '#fff0f5', ear: '#ffb7c5', lop: true, pattern: 'fluff' },
+    { id: 'sakura', name: '桜うさぎ', cost: 160, body: '#ffe4ec', ear: '#ff8fab', lop: false, pattern: 'none' },
+    { id: 'matcha', name: '抹茶うさぎ', cost: 180, body: '#d8e8c8', ear: '#98c17d', lop: true, pattern: 'none' },
+    { id: 'rex', name: 'ミニレッキス', cost: 200, body: '#d8b498', ear: '#b08968', lop: false, pattern: 'gloss' },
+    { id: 'goma', name: 'ごま（雑種ブチ）', cost: 140, body: '#f8f5f0', ear: '#6b645c', lop: false, pattern: 'spots' },
+    { id: 'dutch', name: 'ダッチ（パンダ）', cost: 220, body: '#ffffff', ear: '#3d3d42', lop: false, pattern: 'dutch' },
+    { id: 'uribou', name: 'うりぼう（雑種しま）', cost: 190, body: '#c8a98a', ear: '#8a6d52', lop: true, pattern: 'stripe' },
+    { id: 'star', name: '星屑レアうさぎ', cost: 320, body: '#e0f2fe', ear: '#fde047', lop: true, pattern: 'star' },
+  ];
 
-    const THEME_CATALOG = [
-      { id: 'wood', name: 'ナチュラル木目', icon: '🪵', desc: '温かいフローリングのお部屋', price: 0 },
-      { id: 'tatami', name: '和風たたみ部屋', icon: '🍵', desc: 'い草香る落ち着く和室', price: 70 },
-      { id: 'garden', name: 'ガーデン芝生', icon: '🌿', desc: 'お花が揺れるお庭ピクニック', price: 120 },
-      { id: 'tile', name: 'パステルタイル', icon: '🧁', desc: '可愛い市松模様のカフェ風', price: 160 },
-      { id: 'moon', name: 'お月見ナイト', icon: '🌕', desc: '星がきらめく幻想的なお部屋', price: 220 }
-    ];
+  const ACHIEVES = [
+    { id: 'first', name: 'はじめてのお掃除', desc: '累計10個お掃除する', reward: 30, check: s => s.totalCleaned >= 10 },
+    { id: 'ceco', name: '盲腸便マイスター', desc: '盲腸便を5回落としきる', reward: 60, check: s => s.cecoCleaned >= 5 },
+    { id: 'pee', name: 'おしっこ拭き名人', desc: 'おしっこを5回拭ききる', reward: 60, check: s => s.peeCleaned >= 5 },
+    { id: 'chew', name: '柱を守りし者', desc: 'ガジガジを5回止める', reward: 80, check: s => s.chewStopped >= 5 },
+    { id: 'pet', name: 'なでなで大好き', desc: 'うさぎを10回なでる', reward: 50, check: s => s.petCount >= 10 },
+    { id: 'collector', name: 'うさぎブリーダー', desc: 'うさぎを6種類以上お迎え', reward: 120, check: s => s.ownedBunnies.length >= 6 },
+  ];
 
-    const RUG_CATALOG = [
-      { id: 'pink', name: 'パステルピンク', desc: 'ふんわり優しい定番ラグ', price: 0, main: '#FFE5EC', border: '#FFC2D1', inner: '#FFF5F8', stitch: '#FF8FAB', pattern: 'none' },
-      { id: 'mint', name: 'ミントグリーン', desc: 'さわやかな若草カラーのラグ', price: 40, main: '#D8F3DC', border: '#B7E4C7', inner: '#F1FAEE', stitch: '#74C69D', pattern: 'dots' },
-      { id: 'sakura', name: 'さくら柄ラグ', desc: '花びらが舞う春色ラグ', price: 90, main: '#FFD6E0', border: '#FFADBF', inner: '#FFF0F3', stitch: '#FF7597', pattern: 'sakura' },
-      { id: 'starry', name: 'スターリーナイト', desc: 'お星さまが輝く夜空のラグ', price: 150, main: '#2B3A67', border: '#496A81', inner: '#1F2A4C', stitch: '#FFD166', pattern: 'stars' }
-    ];
+  // ===== セーブデータ管理 =====
+  const SAVE_KEY = 'usagi_corocoro_save_v22';
+  const defaultSave = {
+    coins: 100,
+    bestScore: 0,
+    totalCleaned: 0,
+    cecoCleaned: 0,
+    peeCleaned: 0,
+    chewStopped: 0,
+    petCount: 0,
+    mode: 'challenge',
+    tod: 'auto',
+    equippedTool: 'glove',
+    ownedTools: ['glove'],
+    equippedTheme: 'wood',
+    ownedThemes: ['wood'],
+    equippedRug: 'pink',
+    ownedRugs: ['pink'],
+    ownedFurns: [],
+    ownedBunnies: ['white', 'choco', 'gray'],
+    claimedAchieves: [],
+  };
 
-    const FURNITURE_CATALOG = [
-      { id: 'tulip', name: '鉢植えのチューリップ', icon: '🌷', desc: 'お部屋に可愛い春の花を♪', price: 35 },
-      { id: 'cushion', name: 'にんじんクッション', icon: '🥕', desc: 'うさぎのお気に入りお昼寝場所', price: 65 },
-      { id: 'ball', name: 'ころころボール', icon: '🧶', desc: 'うさぎが遊ぶカラフル毛糸玉', price: 85 },
-      { id: 'house', name: 'ラビットハウス', icon: '🏠', desc: 'ぬくもりある木のおうち', price: 120 },
-      { id: 'tunnel', name: 'うさぎトンネル', icon: '🪵', desc: 'くぐって楽しい木製トンネル', price: 150 },
-      { id: 'tower', name: 'ふわふわステップ', icon: '🪜', desc: 'ぴょんと登れる2段タワー', price: 180 },
-      { id: 'dango', name: 'お月見だんご', icon: '🍡', desc: 'ほっこり可愛い三色だんご飾り', price: 210 }
-    ];
+  let save = loadSave();
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return structuredClone(defaultSave);
+      return { ...structuredClone(defaultSave), ...JSON.parse(raw) };
+    } catch {
+      return structuredClone(defaultSave);
+    }
+  }
+  function persistSave() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+  }
 
-    const BUNNY_CATALOG = [
-      {
-        id: 'milk', name: 'ミルク', rarity: '★', earType: 'up',
-        desc: '元気いっぱいな白い立ち耳うさぎ',
-        body: '#FFFFFF', shade: '#EFE6DD', ear: '#FFD1DC', cheek: '#FFB3C6', outline: '#C8B6A6',
-        unlockType: 'free', price: 0, reqCleaned: 0, accessory: 'none'
-      },
-      {
-        id: 'mocha', name: 'モカ', rarity: '★', earType: 'lop',
-        desc: 'のんびり屋な茶色のたれ耳うさぎ',
-        body: '#E6C2A5', shade: '#CFA282', ear: '#D4A373', cheek: '#FFA8BA', outline: '#9E7353',
-        unlockType: 'free', price: 0, reqCleaned: 0, accessory: 'none'
-      },
-      {
-        id: 'latte', name: 'ラテ', rarity: '★', earType: 'up',
-        desc: '甘えん坊なグレーの立ち耳うさぎ',
-        body: '#DCE0E8', shade: '#C2C9D6', ear: '#FFD6E0', cheek: '#FFB3C6', outline: '#9AA3B2',
-        unlockType: 'free', price: 0, reqCleaned: 0, accessory: 'none'
-      },
-      {
-        id: 'angora', name: 'ふわふわアンゴラ', rarity: '★★', earType: 'lop',
-        desc: 'もこもこ襟毛が自慢のお上品うさぎ',
-        body: '#FFF8F0', shade: '#EDE0D4', ear: '#F7D1CD', cheek: '#FFB3C6', outline: '#D4B59E',
-        unlockType: 'coin', price: 80, reqCleaned: 0, accessory: 'fluff'
-      },
-      {
-        id: 'sakura', name: '桜うさぎ', rarity: '★★', earType: 'up',
-        desc: 'お耳に桜の花びらをつけた春うさぎ',
-        body: '#FFE3EC', shade: '#FFC2D4', ear: '#FF8FAB', cheek: '#FF7597', outline: '#D98A9C',
-        unlockType: 'cleaned', price: 0, reqCleaned: 60, accessory: 'sakura'
-      },
-      {
-        id: 'matcha', name: '抹茶うさぎ', rarity: '★★', earType: 'lop',
-        desc: '頭にちいさな葉っぱを乗せた和み系',
-        body: '#D8E8C8', shade: '#BBD4A5', ear: '#A3C48A', cheek: '#FFB3C6', outline: '#7A9963',
-        unlockType: 'coin', price: 140, reqCleaned: 0, accessory: 'leaf'
-      },
-      {
-        id: 'starry', name: '星屑レアうさぎ', rarity: '★★★', earType: 'up',
-        desc: 'お星さまの光がきらめく伝説のうさぎ',
-        body: '#EAE4F8', shade: '#CFC3EB', ear: '#FFE066', cheek: '#FFB3C6', outline: '#9D8AC7',
-        unlockType: 'coin', price: 250, reqCleaned: 0, accessory: 'star'
+  // ===== DOM要素 =====
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const bgCanvas = document.createElement('canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+
+  const $ = id => document.getElementById(id);
+  const hud = $('hud');
+  const titleScreen = $('titleScreen');
+  const shopModal = $('shopModal');
+  const resultModal = $('resultModal');
+  const feverOverlay = $('feverOverlay');
+  const toastEl = $('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2200);
+  }
+
+  // ===== Web Audio API 効果音 & オルゴールBGM =====
+  let audioCtx = null;
+  let muted = false;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.08, slide = 0) {
+    if (muted || !audioCtx) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  function playPop(combo = 1) {
+    const scale = [523, 587, 659, 698, 784, 880, 988, 1046];
+    const f = scale[Math.min(scale.length - 1, combo % scale.length)];
+    playTone(f, 0.1, 'triangle', 0.1, 140);
+  }
+  function playScrub() { playTone(380 + Math.random() * 120, 0.06, 'sine', 0.06, 60); }
+  function playHeart() { playTone(660, 0.12, 'sine', 0.09, 220); setTimeout(() => playTone(880, 0.16, 'sine', 0.08, 120), 60); }
+  function playFever() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.1), i * 65)); }
+
+  const melody = [523, 659, 784, 659, 880, 784, 659, 587, 523, 587, 659, 523, 440, 523, 587, 392];
+  function startBGM() {
+    stopBGM();
+    const loop = () => {
+      if (!playing) return;
+      const isLast10 = save.mode === 'challenge' && timeLeft <= 10;
+      const bpm = isLast10 ? 156 : (feverTimer > 0 ? 144 : 112);
+      const interval = (60 / bpm) * 500;
+      if (!muted && audioCtx) {
+        const note = melody[bgmStep % melody.length];
+        playTone(note, 0.22, 'sine', 0.032);
+        if (bgmStep % 4 === 0) playTone(note / 2, 0.35, 'triangle', 0.025);
+        if (feverTimer > 0 && bgmStep % 2 === 0) playTone(note * 1.5, 0.12, 'sine', 0.018);
       }
-    ];
+      bgmStep++;
+      bgmTimer = setTimeout(loop, interval);
+    };
+    bgmTimer = setTimeout(loop, 200);
+  }
+  function stopBGM() { if (bgmTimer) { clearTimeout(bgmTimer); bgmTimer = null; } }
 
-    /**
-     * ============================================================
-     *  セーブデータ管理（localStorage）
-     * ============================================================
-     */
-    function loadSaveData() {
-      const defaults = {
-        bestScore: 0,
-        coins: 40,
-        totalCleaned: 0,
-        unlockedTools: ['glove'],
-        equippedTool: 'glove',
-        unlockedThemes: ['wood'],
-        equippedTheme: 'wood',
-        unlockedRugs: ['pink'],
-        equippedRug: 'pink',
-        unlockedFurniture: [],
-        placedFurniture: [],
-        unlockedBunnies: ['milk', 'mocha', 'latte'],
-        timePref: 'auto'
-      };
-      try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return defaults;
-        const parsed = JSON.parse(raw);
-        return { ...defaults, ...parsed };
-      } catch (e) {
-        return defaults;
-      }
-    }
+  // ===== Canvasサイズ & 背景キャッシュ =====
+  let W = 0, H = 0, dpr = 1;
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgCanvas.width = Math.floor(W * dpr);
+    bgCanvas.height = Math.floor(H * dpr);
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rebuildFloorCache();
+  }
+  window.addEventListener('resize', resizeCanvas);
 
-    function persistSaveData() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-      } catch (e) {}
-    }
+  function rebuildFloorCache() {
+    const theme = THEMES.find(t => t.id === save.equippedTheme) || THEMES[0];
+    bgCtx.clearRect(0, 0, W, H);
+    bgCtx.fillStyle = theme.bg;
+    bgCtx.fillRect(0, 0, W, H);
 
-    let saveData = loadSaveData();
-
-    // ゲーム状態
-    let gameState = 'title';
-    let gameMode = 'challenge';
-    let soundEnabled = true;
-    let currentShopTab = 'tools';
-
-    let width = 800;
-    let height = 600;
-    let dpr = 1;
-
-    const bgCanvas = document.createElement('canvas');
-    const bgCtx = bgCanvas.getContext('2d');
-
-    let score = 0;
-    let sessionCoins = 0;
-    let cleanedCount = 0;
-    let combo = 0;
-    let maxCombo = 0;
-    let comboTimer = 0;
-    let timeLeft = CHALLENGE_TIME;
-    let elapsedTime = 0;
-    let currentTimeProgress = 0;
-
-    let robotTimer = 0;
-    let carrotTimer = 0;
-
-    let bunnies = [];
-    let poops = [];
-    let items = [];
-    let particles = [];
-    let floatingTexts = [];
-    let sweepTrails = [];
-    let dustMotes = [];
-
-    const pointer = { x: -200, y: -200, active: false, down: false };
-
-    let lastTimestamp = 0;
-    let animationFrameId = null;
-    let itemSpawnCooldown = 7.5;
-    let toastTimeout = null;
-    let shareToastTimeout = null;
-    let lastResultRank = 'C';
-    let lastResultTitle = 'お掃除見習い';
-
-    // 柱（ガジガジ防止ポイント）の座標を返す
-    function getPillarPos() {
-      return { x: 46, y: height * 0.56 };
-    }
-
-    /**
-     * ============================================================
-     *  Web Audio API 効果音 & オルゴールBGMシステム
-     * ============================================================
-     */
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playPoopSound() {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      } catch (e) {}
-    }
-
-    function playScrubSound() {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(680, now);
-        osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } catch (e) {}
-    }
-
-    function playCleanSound(currentCombo, isSpecial = false) {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
-        const baseFreq = isSpecial
-          ? 1046.5
-          : notes[Math.min(Math.max(0, currentCombo - 1), notes.length - 1)];
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = isSpecial ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(baseFreq, now);
-        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.11);
-        gain.gain.setValueAtTime(isSpecial ? 0.17 : 0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (isSpecial ? 0.24 : 0.14));
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + (isSpecial ? 0.25 : 0.15));
-      } catch (e) {}
-    }
-
-    function playItemSound() {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-          gain.gain.setValueAtTime(0.13, now + idx * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.2);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.06);
-          osc.stop(now + idx * 0.06 + 0.22);
-        });
-      } catch (e) {}
-    }
-
-    function playBuySound() {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        [659.25, 880, 1174.66].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-          gain.gain.setValueAtTime(0.14, now + idx * 0.07);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.22);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.07);
-          osc.stop(now + idx * 0.07 + 0.24);
-        });
-      } catch (e) {}
-    }
-
-    function playEndSound(isGood) {
-      if (!soundEnabled || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const seq = isGood ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 329.63, 261.63];
-        seq.forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
-          gain.gain.setValueAtTime(0.14, now + idx * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.28);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.11);
-          osc.stop(now + idx * 0.11 + 0.3);
-        });
-      } catch (e) {}
-    }
-
-    const BGM_MELODY = [
-      659.25, 0, 783.99, 880.00, 1046.50, 0, 783.99, 659.25,
-      587.33, 0, 659.25, 783.99, 880.00, 0, 659.25, 0,
-      698.46, 0, 880.00, 1046.50, 1174.66, 0, 1046.50, 880.00,
-      783.99, 659.25, 587.33, 0, 523.25, 0, 0, 0
-    ];
-    const BGM_BASS = [261.63, 329.63, 220.00, 261.63, 174.61, 220.00, 196.00, 246.94];
-    let bgmStep = 0;
-    let bgmAccum = 0;
-
-    function playBgmNote(freq, duration, volume, type = 'sine') {
-      if (!soundEnabled || !audioCtx || freq <= 0) return;
-      try {
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(volume, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      } catch (e) {}
-    }
-
-    function updateBGM(dt) {
-      if (gameState !== 'playing' || !soundEnabled || !audioCtx) return;
-      const isLastTen = gameMode === 'challenge' && timeLeft <= 10;
-      const bpm = isLastTen ? 156 : (robotTimer > 0 ? 144 : 112);
-      const stepDuration = (60 / bpm) / 2;
-
-      bgmAccum += dt;
-      if (bgmAccum >= stepDuration) {
-        bgmAccum -= stepDuration;
-        const melodyFreq = BGM_MELODY[bgmStep % BGM_MELODY.length];
-        if (melodyFreq > 0) {
-          playBgmNote(melodyFreq, stepDuration * 1.9, 0.042, 'sine');
-          if (robotTimer > 0) {
-            playBgmNote(melodyFreq * 1.5, stepDuration * 1.2, 0.018, 'triangle');
-          }
+    if (theme.id === 'wood') {
+      const plankH = 44;
+      for (let y = 0; y < H; y += plankH) {
+        bgCtx.fillStyle = (Math.floor(y / plankH) % 2 === 0) ? '#f4dfc4' : '#eed4b5';
+        bgCtx.fillRect(0, y, W, plankH);
+        bgCtx.strokeStyle = theme.line;
+        bgCtx.lineWidth = 1.5;
+        bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(W, y); bgCtx.stroke();
+        const offset = (Math.floor(y / plankH) % 2) * 80;
+        for (let x = offset; x < W; x += 160) {
+          bgCtx.beginPath(); bgCtx.moveTo(x, y); bgCtx.lineTo(x, y + plankH); bgCtx.stroke();
         }
-        if (bgmStep % 4 === 0) {
-          const bassFreq = BGM_BASS[(bgmStep / 4) % BGM_BASS.length];
-          playBgmNote(bassFreq, stepDuration * 3.8, 0.032, 'triangle');
+      }
+    } else if (theme.id === 'tatami') {
+      const tw = 150, th = 75;
+      for (let y = 0; y < H; y += th) {
+        for (let x = 0; x < W; x += tw) {
+          bgCtx.fillStyle = ((x / tw + y / th) % 2 === 0) ? '#dce6b8' : '#d2dea9';
+          bgCtx.fillRect(x, y, tw, th);
+          bgCtx.strokeStyle = '#5c7040';
+          bgCtx.lineWidth = 3;
+          bgCtx.strokeRect(x + 1, y + 1, tw - 2, th - 2);
         }
-        bgmStep++;
+      }
+    } else if (theme.id === 'garden') {
+      bgCtx.fillStyle = '#bfe4a9';
+      for (let i = 0; i < 80; i++) {
+        const gx = (i * 137) % W, gy = (i * 89) % H;
+        bgCtx.beginPath(); bgCtx.arc(gx, gy, 18 + (i % 15), 0, Math.PI * 2); bgCtx.fill();
+      }
+    } else if (theme.id === 'pastel') {
+      const s = 54;
+      for (let y = 0; y < H; y += s) {
+        for (let x = 0; x < W; x += s) {
+          bgCtx.fillStyle = ((Math.floor(x / s) + Math.floor(y / s)) % 2 === 0) ? '#fff2f7' : '#e8f5ff';
+          bgCtx.fillRect(x, y, s, s);
+        }
+      }
+    } else if (theme.id === 'moon') {
+      const grad = bgCtx.createRadialGradient(W * 0.8, H * 0.15, 20, W * 0.5, H * 0.5, Math.max(W, H));
+      grad.addColorStop(0, '#44507d');
+      grad.addColorStop(1, '#232844');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, W, H);
+      bgCtx.fillStyle = 'rgba(255,244,180,0.6)';
+      for (let i = 0; i < 40; i++) {
+        bgCtx.beginPath();
+        bgCtx.arc((i * 193) % W, (i * 97) % H, (i % 3) + 1, 0, Math.PI * 2);
+        bgCtx.fill();
       }
     }
 
-    function initDustMotes() {
-      dustMotes = [];
-      for (let i = 0; i < 24; i++) {
-        dustMotes.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: 1.5 + Math.random() * 2.5,
-          vx: 8 + Math.random() * 14,
-          vy: -4 + Math.random() * 10,
-          alpha: 0.25 + Math.random() * 0.45,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-    }
+    // ラグ描画
+    const rug = RUGS.find(r => r.id === save.equippedRug) || RUGS[0];
+    const rx = W / 2, ry = H / 2 + 12;
+    const rad = Math.min(W, H) * 0.27;
+    bgCtx.save();
+    bgCtx.fillStyle = 'rgba(0,0,0,0.08)';
+    bgCtx.beginPath(); bgCtx.ellipse(rx, ry + 6, rad * 1.15, rad * 0.78, 0, 0, Math.PI * 2); bgCtx.fill();
+    bgCtx.fillStyle = rug.color;
+    bgCtx.beginPath(); bgCtx.ellipse(rx, ry, rad * 1.15, rad * 0.78, 0, 0, Math.PI * 2); bgCtx.fill();
+    bgCtx.strokeStyle = rug.stitch;
+    bgCtx.lineWidth = 4;
+    bgCtx.setLineDash([10, 8]);
+    bgCtx.beginPath(); bgCtx.ellipse(rx, ry, rad * 1.04, rad * 0.68, 0, 0, Math.PI * 2); bgCtx.stroke();
+    bgCtx.restore();
+  }
 
-    /**
-     * ============================================================
-     *  背景テーマキャッシュ描画
-     * ============================================================
-     */
-    function rebuildFloorCache() {
-      bgCanvas.width = Math.max(1, Math.floor(width));
-      bgCanvas.height = Math.max(1, Math.floor(height));
-      const theme = saveData.equippedTheme || 'wood';
+  // ===== ゲーム状態 =====
+  let playing = false;
+  let score = 0;
+  let coinsRun = 0;
+  let cleanedRun = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let comboTimer = 0;
+  let timeLeft = 60;
+  let feverGauge = 0;
+  let feverTimer = 0;
+  let spawnTimer = 0;
+  let ambientTick = 0;
 
-      if (theme === 'tatami') {
-        bgCtx.fillStyle = '#D8D4A8';
-        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-        const tw = 160, th = 90;
-        for (let y = 0; y < bgCanvas.height; y += th) {
-          for (let x = 0; x < bgCanvas.width; x += tw) {
-            bgCtx.fillStyle = ((x / tw + y / th) % 2 === 0) ? '#DAD7A7' : '#D0CC9B';
-            bgCtx.fillRect(x, y, tw, th);
-            bgCtx.strokeStyle = 'rgba(130, 125, 80, 0.14)';
-            bgCtx.lineWidth = 1;
-            for (let g = 6; g < th; g += 6) {
-              bgCtx.beginPath();
-              bgCtx.moveTo(x, y + g);
-              bgCtx.lineTo(x + tw, y + g);
-              bgCtx.stroke();
-            }
-            bgCtx.strokeStyle = '#52735D';
-            bgCtx.lineWidth = 6;
-            bgCtx.strokeRect(x, y, tw, th);
-          }
-        }
-      } else if (theme === 'garden') {
-        bgCtx.fillStyle = '#C9E4A5';
-        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-        for (let i = 0; i < 60; i++) {
-          const gx = (i * 97) % bgCanvas.width;
-          const gy = (i * 67) % bgCanvas.height;
-          bgCtx.fillStyle = i % 3 === 0 ? '#B5D98B' : '#D7EDB8';
-          bgCtx.beginPath();
-          bgCtx.ellipse(gx, gy, 18, 9, 0, 0, Math.PI * 2);
-          bgCtx.fill();
-        }
-      } else if (theme === 'tile') {
-        const ts = 64;
-        for (let y = 0; y < bgCanvas.height; y += ts) {
-          for (let x = 0; x < bgCanvas.width; x += ts) {
-            const even = ((Math.floor(x / ts) + Math.floor(y / ts)) % 2) === 0;
-            bgCtx.fillStyle = even ? '#FFF7EE' : '#FFE8EF';
-            bgCtx.fillRect(x, y, ts, ts);
-            bgCtx.strokeStyle = 'rgba(220, 190, 180, 0.35)';
-            bgCtx.lineWidth = 1.5;
-            bgCtx.strokeRect(x, y, ts, ts);
-          }
-        }
-      } else if (theme === 'moon') {
-        const grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
-        grad.addColorStop(0, '#2B3252');
-        grad.addColorStop(1, '#444E78');
-        bgCtx.fillStyle = grad;
-        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-        bgCtx.fillStyle = 'rgba(255, 243, 176, 0.7)';
-        for (let i = 0; i < 45; i++) {
-          const sx = (i * 131) % bgCanvas.width;
-          const sy = (i * 89) % bgCanvas.height;
-          bgCtx.beginPath();
-          bgCtx.arc(sx, sy, (i % 3) + 1, 0, Math.PI * 2);
-          bgCtx.fill();
-        }
+  let bunnies = [];
+  let dirts = []; // normal, gold, ceco(盲腸便), pee(おしっこ), hay(牧草), carrot, robo
+  let particles = [];
+  let floatTexts = [];
+  let trails = [];
+  let ambients = [];
+
+  // 柱（ガジガジポイント）
+  function getPillarPos() { return { x: W - 44, y: H * 0.52 }; }
+
+  // ミッション
+  const MISSION_POOL = [
+    { type: 'any', target: 5, text: 'お掃除を5回しよう！' },
+    { type: 'ceco', target: 1, text: '盲腸便をゴシゴシ落とそう！' },
+    { type: 'pee', target: 1, text: 'おしっこを拭き取ろう！' },
+    { type: 'pet', target: 1, text: 'うさぎをなでなでしよう！' },
+    { type: 'chew', target: 1, text: '柱ガジガジを止めよう！' },
+  ];
+  let mission = { type: 'any', target: 5, prog: 0, text: 'お掃除を5回しよう！' };
+  function nextMission() {
+    const m = MISSION_POOL[Math.floor(Math.random() * MISSION_POOL.length)];
+    mission = { ...m, prog: 0 };
+    updateMissionUI();
+  }
+  function advanceMission(type) {
+    if (mission.type === 'any' || mission.type === type) {
+      mission.prog++;
+      if (mission.prog >= mission.target) {
+        coinsRun += 5;
+        save.coins += 5;
+        score += 50;
+        spawnFloat(W / 2, 110, '🎯ミッション達成！+5🥕', '#059669');
+        playHeart();
+        nextMission();
       } else {
-        // ナチュラル木目フローリング
-        bgCtx.fillStyle = '#F7E3C6';
-        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-        const plankHeight = 56;
-        const plankColors = ['#F7E3C6', '#F3DBBA', '#F9E7CD', '#F0D5B1'];
-
-        for (let y = 0; y < bgCanvas.height; y += plankHeight) {
-          const row = Math.floor(y / plankHeight);
-          bgCtx.fillStyle = plankColors[row % plankColors.length];
-          bgCtx.fillRect(0, y, bgCanvas.width, plankHeight);
-
-          bgCtx.strokeStyle = 'rgba(139, 90, 43, 0.14)';
-          bgCtx.lineWidth = 2;
-          bgCtx.beginPath();
-          bgCtx.moveTo(0, y);
-          bgCtx.lineTo(bgCanvas.width, y);
-          bgCtx.stroke();
-
-          const offset = (row % 2) * 110;
-          for (let x = offset; x < bgCanvas.width; x += 220) {
-            bgCtx.beginPath();
-            bgCtx.moveTo(x, y);
-            bgCtx.lineTo(x, y + plankHeight);
-            bgCtx.stroke();
-          }
-
-          bgCtx.strokeStyle = 'rgba(166, 124, 82, 0.08)';
-          bgCtx.lineWidth = 1.5;
-          for (let g = 12; g < plankHeight; g += 16) {
-            bgCtx.beginPath();
-            bgCtx.moveTo(0, y + g);
-            for (let gx = 40; gx <= bgCanvas.width; gx += 40) {
-              const wave = Math.sin(gx * 0.02 + row * 1.7 + g) * 2.5;
-              bgCtx.lineTo(gx, y + g + wave);
-            }
-            bgCtx.stroke();
-          }
-        }
-      }
-
-      const vignette = bgCtx.createRadialGradient(
-        bgCanvas.width * 0.5, bgCanvas.height * 0.5,
-        Math.min(bgCanvas.width, bgCanvas.height) * 0.25,
-        bgCanvas.width * 0.5, bgCanvas.height * 0.5,
-        Math.max(bgCanvas.width, bgCanvas.height) * 0.72
-      );
-      vignette.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      vignette.addColorStop(1, 'rgba(60, 40, 20, 0.15)');
-      bgCtx.fillStyle = vignette;
-      bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-    }
-
-    function resizeCanvas() {
-      const rect = roomWrapper.getBoundingClientRect();
-      width = Math.max(300, rect.width);
-      height = Math.max(300, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      rebuildFloorCache();
-      if (dustMotes.length === 0) initDustMotes();
-
-      bunnies.forEach(b => {
-        b.x = Math.min(Math.max(60, b.x), width - 50);
-        b.y = Math.min(Math.max(95, b.y), height - 50);
-      });
-      poops.forEach(p => {
-        p.x = Math.min(Math.max(40, p.x), width - 35);
-        p.y = Math.min(Math.max(95, p.y), height - 35);
-      });
-    }
-
-    window.addEventListener('resize', resizeCanvas);
-
-    /**
-     * ============================================================
-     *  うさぎ・うんち・盲腸便・おしっこ・アイテム生成
-     * ============================================================
-     */
-    function pickRandomUnlockedBunnyDef(excludeIds = []) {
-      const unlocked = BUNNY_CATALOG.filter(b => saveData.unlockedBunnies.includes(b.id));
-      const candidates = unlocked.filter(b => !excludeIds.includes(b.id));
-      const pool = candidates.length > 0 ? candidates : unlocked;
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-
-    function createBunny(def) {
-      return {
-        def,
-        x: width * (0.3 + Math.random() * 0.4),
-        y: height * (0.35 + Math.random() * 0.35),
-        targetX: width * 0.5,
-        targetY: height * 0.5,
-        vx: 0,
-        vy: 0,
-        dir: Math.random() < 0.5 ? -1 : 1,
-        hopPhase: Math.random() * Math.PI * 2,
-        hopHeight: 0,
-        squashX: 1,
-        squashY: 1,
-        blinkTimer: 1.5 + Math.random() * 3,
-        isBlinking: false,
-        state: 'hop', // 'hop' | 'pooping' | 'happy' | 'chewing'
-        stateTimer: 1.4 + Math.random() * 1.5,
-        poopCooldown: 1.7 + Math.random() * 1.3,
-        chewCooldown: 11 + Math.random() * 9,
-        wigglePhase: 0,
-        heartTimer: 0
-      };
-    }
-
-    function spawnPoop(x, y, isGolden = false, isCecotrope = false, isPee = false) {
-      if (poops.length >= MAX_POOPS && !isGolden) return;
-      poops.push({
-        x: Math.min(Math.max(70, x), width - 35),
-        y: Math.min(Math.max(95, y), height - 35),
-        radius: isPee ? 22 : isGolden ? 17 : isCecotrope ? 16 : 13 + Math.random() * 3,
-        isGolden,
-        isCecotrope,
-        isPee,
-        hp: isCecotrope ? 4 : isPee ? 3 : 1,
-        maxHp: isCecotrope ? 4 : isPee ? 3 : 1,
-        scrubCooldown: 0,
-        age: 0,
-        scale: 0.1,
-        sparklePhase: Math.random() * Math.PI * 2,
-        rotation: (Math.random() - 0.5) * 0.6
-      });
-      playPoopSound();
-    }
-
-    function spawnSpecialItem() {
-      const type = Math.random() < 0.5 ? 'carrot' : 'robot';
-      items.push({
-        type,
-        x: 90 + Math.random() * (width - 150),
-        y: 115 + Math.random() * (height - 175),
-        life: 8.5,
-        bobPhase: Math.random() * Math.PI * 2,
-        radius: 26
-      });
-    }
-
-    function spawnParticles(x, y, color, count = 8, speed = 120, shapeMix = true) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const spd = speed * (0.5 + Math.random() * 0.8);
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd - 35,
-          life: 0.4 + Math.random() * 0.35,
-          maxLife: 0.75,
-          size: 4.5 + Math.random() * 4.5,
-          color: i % 3 === 0 && shapeMix ? '#FFFFFF' : color,
-          shape: !shapeMix ? 'puff' : (i % 2 === 0 ? 'star' : 'puff')
-        });
+        updateMissionUI();
       }
     }
+  }
+  function updateMissionUI() {
+    $('missionText').textContent = mission.text;
+    $('missionProg').textContent = `${mission.prog}/${mission.target}`;
+  }
 
-    function spawnFloatingText(x, y, text, color = '#C94A6A', size = 18) {
-      floatingTexts.push({ x, y, text, color, size, life: 0.85, maxLife: 0.85 });
+  // ===== エンティティ生成 =====
+  function createBunny() {
+    const ownedDefs = BUNNIES.filter(b => save.ownedBunnies.includes(b.id));
+    const def = ownedDefs[Math.floor(Math.random() * ownedDefs.length)] || BUNNIES[0];
+    return {
+      def,
+      x: 100 + Math.random() * Math.max(100, W - 200),
+      y: 120 + Math.random() * Math.max(100, H - 240),
+      tx: W / 2, ty: H / 2,
+      hop: 0, hopSpeed: 3.5 + Math.random() * 2,
+      dir: 1,
+      state: 'roam', // roam, poop, sleep, chewing
+      stateTimer: 2 + Math.random() * 3,
+      heartTimer: 0,
+      scaleX: 1, scaleY: 1,
+    };
+  }
+
+  function spawnDirt(type, x, y) {
+    const maxHp = type === 'ceco' ? 4 : type === 'pee' ? 3 : type === 'hay' ? 2 : 1;
+    dirts.push({
+      type, x, y,
+      hp: maxHp, maxHp,
+      radius: type === 'pee' ? 26 : type === 'ceco' ? 18 : type === 'hay' ? 22 : 13,
+      age: 0,
+      lastHit: 0,
+    });
+  }
+
+  function spawnBurst(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 60 + Math.random() * 140;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        life: 0.45 + Math.random() * 0.25, maxLife: 0.65,
+        size: 3 + Math.random() * 4, color,
+      });
+    }
+  }
+  function spawnFloat(x, y, text, color = '#d97706') {
+    floatTexts.push({ x, y, text, color, life: 0.9 });
+  }
+
+  function initAmbients() {
+    ambients = [];
+    for (let i = 0; i < 24; i++) {
+      ambients.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: 2 + Math.random() * 3,
+        vx: 6 + Math.random() * 10, vy: 4 + Math.random() * 10,
+        a: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  // ===== ゲーム開始・終了 =====
+  function startGame() {
+    ensureAudio();
+    playing = true;
+    score = 0; coinsRun = 0; cleanedRun = 0;
+    combo = 0; maxCombo = 0; comboTimer = 0;
+    timeLeft = 60; feverGauge = 0; feverTimer = 0;
+    spawnTimer = 1.2;
+    dirts = []; particles = []; floatTexts = []; trails = [];
+    bunnies = [createBunny(), createBunny(), createBunny()];
+    initAmbients();
+    nextMission();
+
+    // 初期のころころを少し配置
+    for (let i = 0; i < 4; i++) {
+      spawnDirt('normal', W * 0.25 + Math.random() * W * 0.5, H * 0.3 + Math.random() * H * 0.4);
     }
 
-    /**
-     * ============================================================
-     *  掃除アクション＆ガジガジ防止タップ
-     * ============================================================
-     */
-    function getEquippedToolDef() {
-      return TOOL_CATALOG.find(t => t.id === saveData.equippedTool) || TOOL_CATALOG[0];
-    }
+    titleScreen.classList.add('hidden');
+    resultModal.classList.add('hidden');
+    resultModal.classList.remove('flex');
+    hud.classList.remove('hidden');
+    $('timeBox').classList.toggle('hidden', save.mode !== 'challenge');
+    $('limitBox').classList.toggle('hidden', save.mode !== 'endless');
+    updateHUD();
+    startBGM();
+  }
 
-    function performSweepAt(px, py) {
-      if (gameState !== 'playing') return;
+  function endGame() {
+    playing = false;
+    stopBGM();
+    feverOverlay.classList.add('hidden');
+    feverOverlay.classList.remove('fever-border');
+    hud.classList.add('hidden');
 
-      const tool = getEquippedToolDef();
-      sweepTrails.push({ x: px, y: py, life: 0.28, color: tool.trail });
-      const sweepRadius = (robotTimer > 0 ? 96 : 46) + tool.bonusRadius;
+    const bonus = Math.floor(score / 120);
+    save.coins += bonus;
+    coinsRun += bonus;
+    if (score > save.bestScore) save.bestScore = score;
+    checkAchieves();
+    persistSave();
+    updateTitleStats();
 
-      // 柱ガジガジ中のうさぎをタップで止める（ダメだよ〜＆おもちゃ誘導）
-      for (let i = 0; i < bunnies.length; i++) {
-        const b = bunnies[i];
-        if (b.state === 'chewing' && Math.hypot(px - b.x, py - b.y) <= 48 + tool.bonusRadius * 0.4) {
-          b.state = 'happy';
-          b.stateTimer = 2.0;
-          b.heartTimer = 2.0;
-          b.targetX = width * (0.45 + Math.random() * 0.25);
-          b.targetY = height * (0.4 + Math.random() * 0.3);
-          b.chewCooldown = 14 + Math.random() * 8;
+    let rank = 'C', title = 'みならいおそうじ隊';
+    if (score >= 1200) { rank = 'S'; title = 'でんせつのうさぎ執事！'; }
+    else if (score >= 700) { rank = 'A'; title = 'ぴかぴかお掃除名人'; }
+    else if (score >= 350) { rank = 'B'; title = 'すっきりうさぎパートナー'; }
 
-          score += 40;
-          sessionCoins += 4;
-          saveData.coins += 4;
-          playItemSound();
-          spawnParticles(b.x, b.y, '#FFE066', 12, 130);
-          spawnFloatingText(b.x, b.y - 34, '🪵 ダメだよ〜！おもちゃあげる +40 (+4🥕)', '#E06D3B', 16);
-          updateHUD();
-          return;
-        }
+    $('resultRank').textContent = rank;
+    $('resultTitle').textContent = title;
+    $('resScore').textContent = score;
+    $('resCoins').textContent = `+${coinsRun}`;
+    $('resCleaned').textContent = cleanedRun;
+    $('resCombo').textContent = maxCombo;
+    $('copyMsg').textContent = '';
+
+    resultModal.classList.remove('hidden');
+    resultModal.classList.add('flex');
+  }
+
+  function checkAchieves() {
+    ACHIEVES.forEach(a => {
+      if (!save.claimedAchieves.includes(a.id) && a.check(save)) {
+        save.claimedAchieves.push(a.id);
+        save.coins += a.reward;
+        showToast(`🏆 実績「${a.name}」達成！ +${a.reward}🥕`);
       }
+    });
+  }
 
-      // 特殊アイテム取得
-      for (let i = items.length - 1; i >= 0; i--) {
-        const it = items[i];
-        if (Math.hypot(px - it.x, py - it.y) <= sweepRadius + it.radius * 0.6) {
-          activateItem(it);
-          items.splice(i, 1);
-        }
-      }
+  function updateHUD() {
+    $('scoreEl').textContent = score;
+    $('coinRunEl').textContent = coinsRun;
+    $('comboEl').textContent = combo;
+    $('timeEl').textContent = Math.max(0, Math.ceil(timeLeft));
+    $('dirtEl').textContent = `${dirts.length}/25`;
+    $('feverText').textContent = feverTimer > 0 ? 'MAX!' : `${feverGauge}/10`;
+    $('feverBar').style.width = feverTimer > 0 ? '100%' : `${(feverGauge / 10) * 100}%`;
+  }
 
-      // うんち・盲腸便・おしっこ掃除
-      for (let i = poops.length - 1; i >= 0; i--) {
-        const p = poops[i];
-        if (Math.hypot(px - p.x, py - p.y) <= sweepRadius + p.radius) {
-          if ((p.isCecotrope || p.isPee) && p.hp > 1) {
-            if (p.scrubCooldown <= 0) {
-              p.hp -= robotTimer > 0 ? 2 : 1;
-              p.scrubCooldown = 0.14;
-              playScrubSound();
-              spawnParticles(p.x, p.y, p.isPee ? '#A8E6CF' : '#B8E0D2', 5, 75, false);
-              if (p.hp <= 0) {
-                cleanPoop(p, i);
-              } else {
-                spawnFloatingText(p.x, p.y - 18, p.isPee ? 'フキフキ!' : 'ゴシゴシ!', p.isPee ? '#2B7A9E' : '#5B8E7D', 13);
-              }
-            }
-          } else {
-            cleanPoop(p, i);
+  // ===== 入力処理（タップ & スワイプ） =====
+  let pointerDown = false;
+  let lastPtr = { x: 0, y: 0 };
+
+  function handleCleanAt(x, y, isTap) {
+    if (!playing) return;
+    const tool = TOOLS.find(t => t.id === save.equippedTool) || TOOLS[0];
+    const hitR = 26 + tool.radiusBonus + (feverTimer > 0 ? 22 : 0);
+
+    trails.push({ x, y, life: 0.28, color: tool.id === 'rainbow' ? `hsl(${(Date.now() * 0.4) % 360},90%,65%)` : tool.color });
+
+    // 1. うさぎのインタラクション（ガジガジ防止・ごろんちょなでなで）
+    if (isTap) {
+      for (const b of bunnies) {
+        if (Math.hypot(x - b.x, y - b.y) < 38) {
+          if (b.state === 'chewing') {
+            b.state = 'roam';
+            b.stateTimer = 3.5;
+            b.heartTimer = 1.6;
+            const c = feverTimer > 0 ? 8 : 4;
+            score += 40; coinsRun += c; save.coins += c; save.chewStopped++;
+            spawnBurst(b.x, b.y, '#fbbf24', 12);
+            spawnFloat(b.x, b.y - 26, `おもちゃどうぞ♪ +${c}🥕`, '#d97706');
+            playHeart();
+            advanceMission('chew');
+            checkAchieves();
+            return;
+          } else if (b.state === 'sleep') {
+            b.state = 'roam';
+            b.stateTimer = 3.5;
+            b.heartTimer = 1.8;
+            const c = feverTimer > 0 ? 4 : 2;
+            score += 25; coinsRun += c; save.coins += c; save.petCount++;
+            spawnBurst(b.x, b.y, '#ff8fab', 10);
+            spawnFloat(b.x, b.y - 26, `なでなで♡ +${c}🥕`, '#e11d48');
+            playHeart();
+            advanceMission('pet');
+            checkAchieves();
+            return;
           }
         }
       }
     }
 
-    function cleanPoop(p, index) {
-      poops.splice(index, 1);
-      cleanedCount++;
-      saveData.totalCleaned++;
+    // 2. 汚れのお掃除
+    const now = performance.now();
+    for (let i = dirts.length - 1; i >= 0; i--) {
+      const d = dirts[i];
+      if (Math.hypot(x - d.x, y - d.y) < hitR + d.radius) {
+        if (!isTap && d.maxHp > 1 && now - d.lastHit < 150) continue;
+        d.lastHit = now;
+        d.hp -= 1;
 
-      const earnedCoin = p.isGolden ? 10 : p.isCecotrope ? 3 : p.isPee ? 2 : 1;
-      sessionCoins += earnedCoin;
-      saveData.coins += earnedCoin;
-
-      checkMilestoneUnlocks();
-
-      comboTimer = 2.2;
-      combo += p.isGolden ? 3 : (p.isCecotrope || p.isPee) ? 2 : 1;
-      if (combo > maxCombo) maxCombo = combo;
-
-      const multiplier = Math.min(3.0, 1 + Math.floor(combo / 5) * 0.25);
-      const basePoints = p.isGolden ? 100 : p.isCecotrope ? 35 : p.isPee ? 30 : 10;
-      const gained = Math.round(basePoints * multiplier);
-      score += gained;
-
-      playCleanSound(combo, p.isGolden || p.isCecotrope || p.isPee);
-      spawnParticles(
-        p.x, p.y,
-        p.isGolden ? '#FFD700' : p.isPee ? '#90E0EF' : p.isCecotrope ? '#A8E6CF' : '#FFE5EC',
-        p.isGolden ? 16 : (p.isCecotrope || p.isPee) ? 13 : 9,
-        p.isGolden ? 170 : 120
-      );
-      spawnFloatingText(
-        p.x, p.y - 12,
-        p.isGolden
-          ? `✨+${gained} (+${earnedCoin}🥕)`
-          : p.isCecotrope
-          ? `🧼ピカピカ! +${gained} (+${earnedCoin}🥕)`
-          : p.isPee
-          ? `💧サラサラ! +${gained} (+${earnedCoin}🥕)`
-          : `+${gained}`,
-        p.isGolden ? '#D97706' : p.isPee ? '#2B7A9E' : p.isCecotrope ? '#2D6A4F' : '#C94A6A',
-        p.isGolden ? 21 : (p.isCecotrope || p.isPee) ? 17 : 16
-      );
-
-      updateHUD();
-    }
-
-    function checkMilestoneUnlocks() {
-      BUNNY_CATALOG.forEach(b => {
-        if (b.unlockType === 'cleaned' && !saveData.unlockedBunnies.includes(b.id)) {
-          if (saveData.totalCleaned >= b.reqCleaned) {
-            saveData.unlockedBunnies.push(b.id);
-            persistSaveData();
-            playBuySound();
-            spawnFloatingText(width * 0.5, height * 0.28, `🎉「${b.name}」がお迎え可能に！`, '#C94A6A', 20);
-          }
-        }
-      });
-    }
-
-    function activateItem(it) {
-      playItemSound();
-      if (it.type === 'carrot') {
-        carrotTimer = 6.0;
-        bunnies.forEach(b => {
-          b.state = 'happy';
-          b.stateTimer = 1.8;
-          b.heartTimer = 1.8;
-        });
-        spawnParticles(it.x, it.y, '#FF9F68', 12, 140);
-        spawnFloatingText(it.x, it.y - 16, '🥕 ウサギまんぞく！', '#E06D3B', 20);
-      } else if (it.type === 'robot') {
-        robotTimer = 6.0;
-        spawnParticles(it.x, it.y, '#74C69D', 14, 150);
-        spawnFloatingText(it.x, it.y - 16, '🤖 吸引フィーバー！範囲UP', '#2D6A4F', 20);
-      }
-      updateHUD();
-    }
-
-    /**
-     * ============================================================
-     *  ゲーム開始・リセット・終了
-     * ============================================================
-     */
-    function startGame() {
-      initAudio();
-      gameState = 'playing';
-      score = 0;
-      sessionCoins = 0;
-      cleanedCount = 0;
-      combo = 0;
-      maxCombo = 0;
-      comboTimer = 0;
-      timeLeft = CHALLENGE_TIME;
-      elapsedTime = 0;
-      robotTimer = 0;
-      carrotTimer = 0;
-
-      poops = [];
-      items = [];
-      particles = [];
-      floatingTexts = [];
-      sweepTrails = [];
-      bgmStep = 0;
-      bgmAccum = 0;
-
-      const firstDef = pickRandomUnlockedBunnyDef([]);
-      bunnies = [createBunny(firstDef)];
-      spawnPoop(width * 0.45, height * 0.52, false);
-      spawnPoop(width * 0.6, height * 0.55, false);
-
-      startOverlay.classList.add('hidden');
-      resultOverlay.classList.add('hidden');
-      shopOverlay.classList.add('hidden');
-      timerBox.classList.toggle('hidden', gameMode !== 'challenge');
-
-      updateHUD();
-    }
-
-    function backToTitle() {
-      gameState = 'title';
-      roomWrapper.classList.remove('danger-alert', 'fever-active');
-      warningBadge.classList.add('hidden');
-      statusBanner.classList.add('hidden');
-      startOverlay.classList.remove('hidden');
-      resultOverlay.classList.add('hidden');
-      shopOverlay.classList.add('hidden');
-      refreshAllDisplays();
-    }
-
-    function endGame(reasonText, isGoodEnd) {
-      gameState = 'gameover';
-      playEndSound(isGoodEnd);
-
-      roomWrapper.classList.remove('danger-alert', 'fever-active');
-      warningBadge.classList.add('hidden');
-      statusBanner.classList.add('hidden');
-
-      const scoreBonusCoins = Math.floor(score / 100) * 2;
-      sessionCoins += scoreBonusCoins;
-      saveData.coins += scoreBonusCoins;
-
-      const isNewRecord = score > saveData.bestScore;
-      if (isNewRecord) saveData.bestScore = score;
-      persistSaveData();
-
-      let rank = 'C';
-      let title = 'お掃除見習い';
-      let rankBg = '#EAE4F2';
-      if (score >= 2200) {
-        rank = 'S';
-        title = '伝説のうさぎマスター！';
-        rankBg = '#FFF3B0';
-      } else if (score >= 1300) {
-        rank = 'A';
-        title = 'ピカピカお掃除名人！';
-        rankBg = '#FFE5EC';
-      } else if (score >= 600) {
-        rank = 'B';
-        title = 'がんばり屋さんの飼育員';
-        rankBg = '#E0F7F0';
-      }
-
-      resultReason.textContent = reasonText;
-      resultRank.textContent = rank;
-      resultRank.style.backgroundColor = rankBg;
-      resultTitle.textContent = title;
-      lastResultRank = rank;
-      lastResultTitle = title;
-      finalScore.textContent = score.toLocaleString();
-      finalCleaned.textContent = `${cleanedCount} 個`;
-      finalMaxCombo.textContent = `${maxCombo} コンボ`;
-      finalEarnedCoins.textContent = `+${sessionCoins} 🥕`;
-      newRecordBadge.classList.toggle('hidden', !isNewRecord);
-      shareToast.classList.add('hidden');
-
-      refreshAllDisplays();
-      resultOverlay.classList.remove('hidden');
-    }
-
-    function refreshAllDisplays() {
-      bestScoreDisplay.textContent = saveData.bestScore.toLocaleString();
-      coinDisplay.textContent = saveData.coins.toLocaleString();
-      titleCoinDisplay.textContent = saveData.coins.toLocaleString();
-      shopCoinDisplay.textContent = saveData.coins.toLocaleString();
-      totalCleanedDisplay.textContent = saveData.totalCleaned.toLocaleString();
-    }
-
-    function updateHUD() {
-      scoreDisplay.textContent = score.toLocaleString();
-      coinDisplay.textContent = saveData.coins.toLocaleString();
-
-      if (combo >= 2) {
-        comboBadge.classList.remove('hidden');
-        comboBadge.classList.add('flex');
-        comboCount.textContent = combo;
-      } else {
-        comboBadge.classList.add('hidden');
-        comboBadge.classList.remove('flex');
-      }
-
-      if (gameMode === 'challenge') {
-        timerDisplay.textContent = Math.max(0, Math.ceil(timeLeft));
-      }
-
-      const ratio = Math.min(1, poops.length / MAX_POOPS);
-      poopCountDisplay.textContent = `${poops.length} / ${MAX_POOPS}`;
-      dirtBar.style.width = `${ratio * 100}%`;
-
-      if (ratio >= 0.76) {
-        dirtBar.style.backgroundColor = '#FF5C8A';
-        roomWrapper.classList.add('danger-alert');
-        warningBadge.classList.remove('hidden');
-      } else if (ratio >= 0.48) {
-        dirtBar.style.backgroundColor = '#FFD166';
-        roomWrapper.classList.remove('danger-alert');
-        warningBadge.classList.add('hidden');
-      } else {
-        dirtBar.style.backgroundColor = '#74C69D';
-        roomWrapper.classList.remove('danger-alert');
-        warningBadge.classList.add('hidden');
-      }
-
-      const chewingBunny = bunnies.find(b => b.state === 'chewing');
-      if (chewingBunny) {
-        statusBanner.textContent = `🪵 柱をガジガジ中！うさぎをタップして止めよう！`;
-        statusBanner.classList.remove('hidden');
-        roomWrapper.classList.remove('fever-active');
-      } else if (robotTimer > 0) {
-        statusBanner.textContent = `🤖 お掃除ロボ稼働中！ (${Math.ceil(robotTimer)}秒)`;
-        statusBanner.classList.remove('hidden');
-        roomWrapper.classList.add('fever-active');
-      } else if (carrotTimer > 0) {
-        statusBanner.textContent = `🥕 ウサギがにんじんに夢中！ (${Math.ceil(carrotTimer)}秒)`;
-        statusBanner.classList.remove('hidden');
-        roomWrapper.classList.remove('fever-active');
-      } else {
-        statusBanner.classList.add('hidden');
-        roomWrapper.classList.remove('fever-active');
-      }
-
-      if (currentTimeProgress < 0.7) {
-        timeIcon.textContent = '☀️';
-        timeLabel.textContent = '朝';
-      } else if (currentTimeProgress < 1.4) {
-        timeIcon.textContent = '🌇';
-        timeLabel.textContent = '夕方';
-      } else {
-        timeIcon.textContent = '🌙';
-        timeLabel.textContent = '夜';
-      }
-    }
-
-    /**
-     * ============================================================
-     *  ショップ＆図鑑UI
-     * ============================================================
-     */
-    function showShopToast(msg, isError = false) {
-      shopToast.textContent = msg;
-      shopToast.className = isError
-        ? 'mt-2 text-center text-xs font-extrabold py-1.5 px-3 rounded-xl bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]'
-        : 'mt-2 text-center text-xs font-extrabold py-1.5 px-3 rounded-xl bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]';
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => shopToast.classList.add('hidden'), 2000);
-    }
-
-    function openShop() {
-      initAudio();
-      refreshAllDisplays();
-      renderShopItems();
-      shopOverlay.classList.remove('hidden');
-    }
-
-    function renderShopItems() {
-      shopItemsContainer.innerHTML = '';
-
-      if (currentShopTab === 'tools') {
-        TOOL_CATALOG.forEach(tool => {
-          const owned = saveData.unlockedTools.includes(tool.id);
-          const equipped = saveData.equippedTool === tool.id;
-          const card = document.createElement('div');
-          card.className = `bg-[#FFFDF9] border-2 ${equipped ? 'border-[#FF8FAB] ring-2 ring-[#FFC2D1]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
-          card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#FFF4E0] border-2 border-[#E6CCB2] flex items-center justify-center text-2xl">${tool.icon}</div>
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold text-[#5C4033] truncate">${tool.name}</div>
-                <div class="text-[10px] font-bold text-[#8B6B58]">${tool.desc}</div>
-              </div>
-            </div>
-            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              equipped ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]' :
-              owned ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
-              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
-            }">
-              ${equipped ? '✅ そうび中' : owned ? 'そうびする' : `🥕 ${tool.price} で購入`}
-            </button>
-          `;
-          card.querySelector('button').addEventListener('click', () => {
-            if (equipped) return;
-            if (owned) {
-              saveData.equippedTool = tool.id;
-              persistSaveData();
-              playBuySound();
-              showShopToast(`「${tool.name}」をそうびしました！`);
-              renderShopItems();
-            } else {
-              if (saveData.coins < tool.price) {
-                showShopToast('コインが足りません！お掃除して集めよう', true);
-                return;
-              }
-              saveData.coins -= tool.price;
-              saveData.unlockedTools.push(tool.id);
-              saveData.equippedTool = tool.id;
-              persistSaveData();
-              playBuySound();
-              refreshAllDisplays();
-              showShopToast(`「${tool.name}」を購入＆そうびしました！`);
-              renderShopItems();
-            }
-          });
-          shopItemsContainer.appendChild(card);
-        });
-      } else if (currentShopTab === 'themes') {
-        THEME_CATALOG.forEach(theme => {
-          const owned = saveData.unlockedThemes.includes(theme.id);
-          const equipped = saveData.equippedTheme === theme.id;
-          const card = document.createElement('div');
-          card.className = `bg-[#FFFDF9] border-2 ${equipped ? 'border-[#FF8FAB] ring-2 ring-[#FFC2D1]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
-          card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#E0F7F0] border-2 border-[#9ADBC5] flex items-center justify-center text-2xl">${theme.icon}</div>
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold text-[#5C4033] truncate">${theme.name}</div>
-                <div class="text-[10px] font-bold text-[#8B6B58]">${theme.desc}</div>
-              </div>
-            </div>
-            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              equipped ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]' :
-              owned ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
-              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
-            }">
-              ${equipped ? '✅ てきよう中' : owned ? 'このお部屋にする' : `🥕 ${theme.price} で購入`}
-            </button>
-          `;
-          card.querySelector('button').addEventListener('click', () => {
-            if (equipped) return;
-            if (owned) {
-              saveData.equippedTheme = theme.id;
-              persistSaveData();
-              rebuildFloorCache();
-              playBuySound();
-              showShopToast(`「${theme.name}」に変更しました！`);
-              renderShopItems();
-            } else {
-              if (saveData.coins < theme.price) {
-                showShopToast('コインが足りません！お掃除して集めよう', true);
-                return;
-              }
-              saveData.coins -= theme.price;
-              saveData.unlockedThemes.push(theme.id);
-              saveData.equippedTheme = theme.id;
-              persistSaveData();
-              rebuildFloorCache();
-              playBuySound();
-              refreshAllDisplays();
-              showShopToast(`「${theme.name}」を購入＆適用しました！`);
-              renderShopItems();
-            }
-          });
-          shopItemsContainer.appendChild(card);
-        });
-      } else if (currentShopTab === 'rugs') {
-        RUG_CATALOG.forEach(rug => {
-          const owned = saveData.unlockedRugs.includes(rug.id);
-          const equipped = saveData.equippedRug === rug.id;
-          const card = document.createElement('div');
-          card.className = `bg-[#FFFDF9] border-2 ${equipped ? 'border-[#FF8FAB] ring-2 ring-[#FFC2D1]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
-          card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-full shrink-0 border-4 flex items-center justify-center text-xs font-bold shadow-inner"
-                   style="background:${rug.main}; border-color:${rug.border};">
-                ${rug.pattern === 'stars' ? '⭐' : rug.pattern === 'sakura' ? '🌸' : ''}
-              </div>
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold text-[#5C4033] truncate">${rug.name}</div>
-                <div class="text-[10px] font-bold text-[#8B6B58]">${rug.desc}</div>
-              </div>
-            </div>
-            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              equipped ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6]' :
-              owned ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
-              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
-            }">
-              ${equipped ? '✅ せっち中' : owned ? 'このラグにする' : `🥕 ${rug.price} で購入`}
-            </button>
-          `;
-          card.querySelector('button').addEventListener('click', () => {
-            if (equipped) return;
-            if (owned) {
-              saveData.equippedRug = rug.id;
-              persistSaveData();
-              playBuySound();
-              showShopToast(`「${rug.name}」をしきました！`);
-              renderShopItems();
-            } else {
-              if (saveData.coins < rug.price) {
-                showShopToast('コインが足りません！お掃除して集めよう', true);
-                return;
-              }
-              saveData.coins -= rug.price;
-              saveData.unlockedRugs.push(rug.id);
-              saveData.equippedRug = rug.id;
-              persistSaveData();
-              playBuySound();
-              refreshAllDisplays();
-              showShopToast(`「${rug.name}」を購入＆せっちしました！`);
-              renderShopItems();
-            }
-          });
-          shopItemsContainer.appendChild(card);
-        });
-      } else if (currentShopTab === 'furniture') {
-        FURNITURE_CATALOG.forEach(item => {
-          const owned = saveData.unlockedFurniture.includes(item.id);
-          const placed = saveData.placedFurniture.includes(item.id);
-          const card = document.createElement('div');
-          card.className = `bg-[#FFFDF9] border-2 ${placed ? 'border-[#74C69D] ring-2 ring-[#B7E4C7]' : 'border-[#EADBC8]'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
-          card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-2xl shrink-0 bg-[#FFF4E0] border-2 border-[#E6CCB2] flex items-center justify-center text-2xl">${item.icon}</div>
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold text-[#5C4033] truncate">${item.name}</div>
-                <div class="text-[10px] font-bold text-[#8B6B58]">${item.desc}</div>
-              </div>
-            </div>
-            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              placed ? 'bg-[#E0F7F0] text-[#2D6A4F] border border-[#9ADBC5]' :
-              owned ? 'bg-[#FFF4E0] text-[#6E4E37] border border-[#E6CCB2]' :
-              'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]'
-            }">
-              ${placed ? '✅ かざっているよ（しまう）' : owned ? 'お部屋にかざる' : `🥕 ${item.price} で購入`}
-            </button>
-          `;
-          card.querySelector('button').addEventListener('click', () => {
-            if (owned) {
-              if (placed) {
-                saveData.placedFurniture = saveData.placedFurniture.filter(id => id !== item.id);
-                showShopToast(`「${item.name}」をしまいました`);
-              } else {
-                saveData.placedFurniture.push(item.id);
-                playBuySound();
-                showShopToast(`「${item.name}」をお部屋にかざりました！`);
-              }
-              persistSaveData();
-              renderShopItems();
-            } else {
-              if (saveData.coins < item.price) {
-                showShopToast('コインが足りません！お掃除して集めよう', true);
-                return;
-              }
-              saveData.coins -= item.price;
-              saveData.unlockedFurniture.push(item.id);
-              saveData.placedFurniture.push(item.id);
-              persistSaveData();
-              playBuySound();
-              refreshAllDisplays();
-              showShopToast(`「${item.name}」を購入＆かざりました！`);
-              renderShopItems();
-            }
-          });
-          shopItemsContainer.appendChild(card);
-        });
-      } else if (currentShopTab === 'bunnies') {
-        BUNNY_CATALOG.forEach(b => {
-          const owned = saveData.unlockedBunnies.includes(b.id);
-          const card = document.createElement('div');
-          card.className = `bg-[#FFFDF9] border-2 ${owned ? 'border-[#FFB3C6]' : 'border-[#EADBC8] opacity-90'} rounded-2xl p-3 flex flex-col justify-between gap-2`;
-          const reqText = b.unlockType === 'cleaned'
-            ? `累計 ${b.reqCleaned} 個お掃除で解放 (${saveData.totalCleaned}/${b.reqCleaned})`
-            : `🥕 ${b.price} でお迎え`;
-
-          card.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-full shrink-0 border-2 flex items-center justify-center text-xl shadow-inner"
-                   style="background:${owned ? b.body : '#EAE4DF'}; border-color:${owned ? b.outline : '#C8B6A6'};">
-                ${owned ? (b.accessory === 'star' ? '🌟' : b.accessory === 'sakura' ? '🌸' : b.accessory === 'leaf' ? '🍃' : '🐰') : '❓'}
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1">
-                  <span class="text-sm font-extrabold text-[#5C4033] truncate">${owned ? b.name : 'ひみつのうさぎ'}</span>
-                  <span class="text-[10px] font-bold text-[#D97706]">${b.rarity}</span>
-                </div>
-                <div class="text-[10px] font-bold text-[#8B6B58]">${owned ? b.desc : reqText}</div>
-              </div>
-            </div>
-            <button class="pop-btn w-full py-1.5 rounded-xl text-xs font-extrabold ${
-              owned ? 'bg-[#FFE5EC] text-[#C94A6A] border border-[#FFB3C6] cursor-default' :
-              b.unlockType === 'coin' ? 'bg-[#FFE066] text-[#6E4E37] border border-[#E0B000]' :
-              'bg-[#F2E2D2] text-[#8B6B58] border border-[#D4B59E]'
-            }">
-              ${owned ? '💖 お部屋に遊びに来るよ' : b.unlockType === 'coin' ? `🥕 ${b.price} でお迎え` : `あと ${Math.max(0, b.reqCleaned - saveData.totalCleaned)} 個お掃除`}
-            </button>
-          `;
-          card.querySelector('button').addEventListener('click', () => {
-            if (owned) return;
-            if (b.unlockType === 'coin') {
-              if (saveData.coins < b.price) {
-                showShopToast('コインが足りません！お掃除して集めよう', true);
-                return;
-              }
-              saveData.coins -= b.price;
-              saveData.unlockedBunnies.push(b.id);
-              persistSaveData();
-              playBuySound();
-              refreshAllDisplays();
-              if (gameState === 'title') {
-                bunnies.push(createBunny(b));
-                if (bunnies.length > 3) bunnies.shift();
-              }
-              showShopToast(`🎉「${b.name}」をお迎えしました！`);
-              renderShopItems();
-            } else {
-              showShopToast(`累計 ${b.reqCleaned} 個お掃除するとお迎えできるよ！`, true);
-            }
-          });
-          shopItemsContainer.appendChild(card);
-        });
-      }
-    }
-
-    /**
-     * ============================================================
-     *  更新ループ
-     * ============================================================
-     */
-    function update(dt) {
-      dustMotes.forEach(m => {
-        m.phase += dt * 1.5;
-        m.x += m.vx * dt;
-        m.y += (m.vy + Math.sin(m.phase) * 6) * dt;
-        if (m.x > width + 10) m.x = -10;
-        if (m.y > height + 10) m.y = -10;
-        if (m.y < -10) m.y = height + 10;
-      });
-
-      let targetTime = 0;
-      if (saveData.timePref === 'morning') targetTime = 0;
-      else if (saveData.timePref === 'evening') targetTime = 1;
-      else if (saveData.timePref === 'night') targetTime = 2;
-      else {
-        if (gameState === 'playing') {
-          if (gameMode === 'challenge') targetTime = Math.min(2, (elapsedTime / CHALLENGE_TIME) * 2.2);
-          else targetTime = (Math.sin(elapsedTime * 0.07 - Math.PI / 2) + 1);
+        if (d.hp > 0) {
+          playScrub();
+          spawnBurst(d.x, d.y, d.type === 'pee' ? '#fde047' : '#d6b48c', 5);
         } else {
-          targetTime = 0;
+          dirts.splice(i, 1);
+          combo++;
+          if (combo > maxCombo) maxCombo = combo;
+          comboTimer = 2.6;
+
+          const mult = feverTimer > 0 ? 2 : 1;
+          let pts = 15, c = 1, col = '#a16207', label = '';
+          if (d.type === 'gold') { pts = 100; c = 10; col = '#eab308'; label = '黄金✨'; }
+          else if (d.type === 'ceco') { pts = 35; c = 3; col = '#78350f'; label = '盲腸便スッキリ！'; save.cecoCleaned++; advanceMission('ceco'); }
+          else if (d.type === 'pee') { pts = 30; c = 2; col = '#ca8a04'; label = 'ピッカピカ！'; save.peeCleaned++; advanceMission('pee'); }
+          else if (d.type === 'hay') { pts = 25; c = 2; col = '#65a30d'; label = '牧草クリア！'; }
+
+          score += pts * mult + Math.min(20, combo * 2);
+          coinsRun += c * mult;
+          save.coins += c * mult;
+          cleanedRun++;
+          save.totalCleaned++;
+          advanceMission('any');
+
+          if (feverTimer <= 0) {
+            feverGauge++;
+            if (feverGauge >= 10) {
+              feverGauge = 0;
+              feverTimer = 8;
+              feverOverlay.classList.remove('hidden');
+              feverOverlay.classList.add('fever-border');
+              playFever();
+              spawnFloat(W / 2, H / 2 - 40, '🔥 FEVER TIME! スコア＆🥕2倍！', '#db2777');
+            }
+          }
+
+          playPop(combo);
+          spawnBurst(d.x, d.y, col, 12);
+          spawnFloat(d.x, d.y - 14, `${label}+${c * mult}🥕`, col);
+          checkAchieves();
+          updateHUD();
         }
       }
-      currentTimeProgress += (targetTime - currentTimeProgress) * Math.min(1, dt * 2.0);
+    }
+  }
 
-      if (gameState !== 'playing') {
-        bunnies.forEach(b => updateBunnyAnimation(b, dt, false));
-        return;
-      }
+  canvas.addEventListener('pointerdown', e => {
+    ensureAudio();
+    pointerDown = true;
+    lastPtr = { x: e.clientX, y: e.clientY };
+    handleCleanAt(e.clientX, e.clientY, true);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointerDown) return;
+    if (Math.hypot(e.clientX - lastPtr.x, e.clientY - lastPtr.y) > 4) {
+      handleCleanAt(e.clientX, e.clientY, false);
+      lastPtr = { x: e.clientX, y: e.clientY };
+    }
+  });
+  window.addEventListener('pointerup', () => { pointerDown = false; });
 
-      elapsedTime += dt;
-      updateBGM(dt);
-      if (gameMode === 'challenge') {
+  // ===== メインループ =====
+  let lastTime = performance.now();
+  function update(dt) {
+    ambientTick += dt;
+    if (playing) {
+      if (save.mode === 'challenge') {
         timeLeft -= dt;
-        if (timeLeft <= 0) {
-          timeLeft = 0;
-          endGame('⏱️ タイムアップ！ピカピカおつかれさま！', true);
-          return;
-        }
+        if (timeLeft <= 0) { endGame(); return; }
+      } else if (dirts.length >= 25) {
+        endGame(); return;
       }
 
-      if (elapsedTime >= 16 && bunnies.length < 2) {
-        const def = pickRandomUnlockedBunnyDef(bunnies.map(b => b.def.id));
-        bunnies.push(createBunny(def));
-        spawnFloatingText(width * 0.5, height * 0.3, `🐰「${def.name}」が遊びに来たよ！`, '#C94A6A', 20);
-      } else if (elapsedTime >= 35 && bunnies.length < 3) {
-        const def = pickRandomUnlockedBunnyDef(bunnies.map(b => b.def.id));
-        bunnies.push(createBunny(def));
-        spawnFloatingText(width * 0.5, height * 0.3, `🐰「${def.name}」も遊びに来たよ！`, '#C94A6A', 20);
-      }
-
-      if (combo > 0) {
+      if (comboTimer > 0) {
         comboTimer -= dt;
         if (comboTimer <= 0) combo = 0;
       }
-
-      if (robotTimer > 0) robotTimer = Math.max(0, robotTimer - dt);
-      if (carrotTimer > 0) carrotTimer = Math.max(0, carrotTimer - dt);
-
-      itemSpawnCooldown -= dt;
-      if (itemSpawnCooldown <= 0) {
-        if (items.length < 2) spawnSpecialItem();
-        itemSpawnCooldown = 8.5 + Math.random() * 5;
+      if (feverTimer > 0) {
+        feverTimer -= dt;
+        if (feverTimer <= 0) {
+          feverOverlay.classList.add('hidden');
+          feverOverlay.classList.remove('fever-border');
+        }
       }
 
-      bunnies.forEach(b => updateBunnyAnimation(b, dt, true));
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnTimer = Math.max(0.85, 1.9 - cleanedRun * 0.008);
+        const b = bunnies[Math.floor(Math.random() * bunnies.length)];
+        if (b && b.state === 'roam') {
+          const r = Math.random();
+          if (r < 0.08) spawnDirt('gold', b.x, b.y + 12);
+          else if (r < 0.24) spawnDirt('ceco', b.x, b.y + 12);
+          else if (r < 0.38) spawnDirt('pee', b.x, b.y + 14);
+          else if (r < 0.50) spawnDirt('hay', b.x, b.y + 10);
+          else spawnDirt('normal', b.x, b.y + 12);
+          b.scaleX = 1.2; b.scaleY = 0.85;
+        }
+      }
 
-      if (robotTimer > 0 && pointer.active) {
-        poops.forEach(p => {
-          const dx = pointer.x - p.x;
-          const dy = pointer.y - p.y;
+      // うさぎの移動＆仕草
+      const pillar = getPillarPos();
+      for (const b of bunnies) {
+        b.scaleX += (1 - b.scaleX) * Math.min(1, dt * 8);
+        b.scaleY += (1 - b.scaleY) * Math.min(1, dt * 8);
+        if (b.heartTimer > 0) b.heartTimer -= dt;
+
+        b.stateTimer -= dt;
+        if (b.state === 'roam') {
+          const dx = b.tx - b.x, dy = b.ty - b.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 190 && dist > 10) {
-            p.x += (dx / dist) * 270 * dt;
-            p.y += (dy / dist) * 270 * dt;
+          if (dist < 14 || b.stateTimer <= 0) {
+            if (Math.random() < 0.16) {
+              b.state = 'sleep';
+              b.stateTimer = 5 + Math.random() * 4;
+            } else if (Math.random() < 0.14) {
+              b.tx = pillar.x - 36; b.ty = pillar.y;
+              b.state = 'toPillar';
+              b.stateTimer = 4;
+            } else {
+              b.tx = 70 + Math.random() * Math.max(100, W - 140);
+              b.ty = 110 + Math.random() * Math.max(100, H - 190);
+              b.stateTimer = 2.5 + Math.random() * 2.5;
+            }
+          } else {
+            const spd = feverTimer > 0 ? 115 : 75;
+            b.x += (dx / dist) * spd * dt;
+            b.y += (dy / dist) * spd * dt;
+            b.dir = dx >= 0 ? 1 : -1;
+            b.hop += dt * b.hopSpeed * (feverTimer > 0 ? 1.5 : 1);
           }
-        });
-      }
-
-      poops.forEach(p => {
-        p.age += dt;
-        p.scale = Math.min(1, p.scale + dt * 5.5);
-        p.sparklePhase += dt * 6;
-        if (p.scrubCooldown > 0) p.scrubCooldown -= dt;
-      });
-
-      if (poops.length >= MAX_POOPS) {
-        endGame('お部屋がうんちでいっぱいになっちゃった！', false);
-        return;
-      }
-
-      for (let i = items.length - 1; i >= 0; i--) {
-        items[i].life -= dt;
-        items[i].bobPhase += dt * 5;
-        if (items[i].life <= 0) items.splice(i, 1);
-      }
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.life -= dt;
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vy += 220 * dt;
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
-
-      for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.life -= dt;
-        ft.y -= 42 * dt;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-      }
-
-      for (let i = sweepTrails.length - 1; i >= 0; i--) {
-        sweepTrails[i].life -= dt;
-        if (sweepTrails[i].life <= 0) sweepTrails.splice(i, 1);
+        } else if (b.state === 'toPillar') {
+          const dx = pillar.x - 36 - b.x, dy = pillar.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 14) {
+            b.state = 'chewing';
+            b.dir = 1;
+            b.stateTimer = 6;
+          } else {
+            b.x += (dx / dist) * 80 * dt;
+            b.y += (dy / dist) * 80 * dt;
+            b.dir = dx >= 0 ? 1 : -1;
+            b.hop += dt * 4;
+          }
+        } else if (b.state === 'sleep' && b.stateTimer <= 0) {
+          b.state = 'roam';
+          b.stateTimer = 3;
+        } else if (b.state === 'chewing' && b.stateTimer <= 0) {
+          b.state = 'roam';
+          b.stateTimer = 3;
+        }
       }
 
       updateHUD();
     }
 
-    function updateBunnyAnimation(b, dt, allowPoop) {
-      b.stateTimer -= dt;
-      if (allowPoop) {
-        b.poopCooldown -= dt * (carrotTimer > 0 ? 0.35 : 1.0);
-        b.chewCooldown -= dt;
+    // パーティクル・軌跡・フロート文字
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = trails.length - 1; i >= 0; i--) {
+      trails[i].life -= dt;
+      if (trails[i].life <= 0) trails.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      floatTexts[i].y -= 38 * dt;
+      floatTexts[i].life -= dt;
+      if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+    }
+    for (const a of ambients) {
+      a.x = (a.x + a.vx * dt) % W;
+      a.y = (a.y + a.vy * dt) % H;
+      a.a += dt * 1.4;
+    }
+  }
+
+  function drawBunny(b) {
+    const hopY = b.state === 'sleep' ? 0 : Math.abs(Math.sin(b.hop)) * (feverTimer > 0 ? 18 : 11);
+    ctx.save();
+    ctx.translate(b.x, b.y);
+
+    // 影
+    ctx.fillStyle = 'rgba(80,50,20,0.16)';
+    ctx.beginPath(); ctx.ellipse(0, 14, 24 - hopY * 0.35, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.translate(0, -hopY);
+    ctx.scale(b.dir * b.scaleX, b.scaleY);
+
+    const d = b.def;
+    if (b.state === 'sleep') {
+      // ごろんちょ寝そべり
+      ctx.fillStyle = d.body;
+      ctx.beginPath(); ctx.ellipse(0, 6, 26, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = d.ear;
+      ctx.beginPath(); ctx.ellipse(-10, -2, 8, 5, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(10, 4, 3, 0, Math.PI); ctx.stroke();
+    } else {
+      // しっぽ
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-20, 4, 7, 0, Math.PI * 2); ctx.fill();
+      // 体
+      ctx.fillStyle = d.body;
+      ctx.beginPath(); ctx.ellipse(-2, 4, 22, 17, 0, 0, Math.PI * 2); ctx.fill();
+      // ブチ・しま模様
+      if (d.pattern === 'spots') {
+        ctx.fillStyle = '#6b645c';
+        ctx.beginPath(); ctx.arc(-8, 0, 6, 0, Math.PI * 2); ctx.fill();
+      } else if (d.pattern === 'dutch') {
+        ctx.fillStyle = '#3d3d42';
+        ctx.beginPath(); ctx.ellipse(-10, 4, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (d.pattern === 'stripe') {
+        ctx.strokeStyle = '#8a6d52'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(-6, 10); ctx.moveTo(-2, -9); ctx.lineTo(2, 11); ctx.stroke();
       }
-      if (b.heartTimer > 0) b.heartTimer -= dt;
-
-      b.blinkTimer -= dt;
-      if (b.blinkTimer <= 0) {
-        b.isBlinking = !b.isBlinking;
-        b.blinkTimer = b.isBlinking ? 0.14 : (2.2 + Math.random() * 2.8);
-      }
-
-      if (b.state === 'chewing') {
-        const pillar = getPillarPos();
-        const tx = pillar.x + 42;
-        const ty = pillar.y + 8;
-        const dx = tx - b.x;
-        const dy = ty - b.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 8) {
-          b.x += (dx / dist) * 115 * dt;
-          b.y += (dy / dist) * 115 * dt;
-          b.dir = dx >= 0 ? 1 : -1;
-          b.hopPhase += dt * 12;
-          b.hopHeight = Math.abs(Math.sin(b.hopPhase)) * 12;
-        } else {
-          b.dir = -1;
-          b.wigglePhase += dt * 28;
-          b.hopHeight = 0;
-          b.squashX = 1.06 + Math.sin(b.wigglePhase) * 0.05;
-          b.squashY = 0.94;
-          if (Math.random() < dt * 4) {
-            spawnParticles(pillar.x + 14, pillar.y + 4, '#D4A373', 2, 55, false);
-          }
-        }
-        return;
-      }
-
-      if (b.state === 'happy') {
-        b.hopPhase += dt * 14;
-        const s = Math.sin(b.hopPhase);
-        b.hopHeight = Math.abs(s) * 20;
-        b.squashY = 0.88 + Math.abs(s) * 0.24;
-        b.squashX = 1 / b.squashY;
-        if (b.stateTimer <= 0) {
-          b.state = 'hop';
-          b.stateTimer = 1.5;
-        }
-      } else if (b.state === 'pooping' && allowPoop) {
-        b.wigglePhase += dt * 34;
-        b.hopHeight = 0;
-        b.squashX = 1.08 + Math.sin(b.wigglePhase) * 0.05;
-        b.squashY = 0.92;
-        if (b.stateTimer <= 0) {
-          const r = Math.random();
-          if (r < 0.09) spawnPoop(b.x - b.dir * 20, b.y + 18, true, false, false);
-          else if (r < 0.23) spawnPoop(b.x - b.dir * 20, b.y + 18, false, true, false);
-          else if (r < 0.36) spawnPoop(b.x - b.dir * 20, b.y + 18, false, false, true);
-          else spawnPoop(b.x - b.dir * 20, b.y + 18, false, false, false);
-
-          b.state = 'hop';
-          b.stateTimer = 1.2 + Math.random() * 1.4;
-          const speedFactor = Math.max(0.55, 1 - elapsedTime / 95);
-          b.poopCooldown = (1.6 + Math.random() * 1.5) * speedFactor;
-        }
+      // 頭
+      ctx.fillStyle = d.body;
+      ctx.beginPath(); ctx.arc(10, -6, 15, 0, Math.PI * 2); ctx.fill();
+      // 耳
+      ctx.fillStyle = d.ear;
+      if (d.lop) {
+        ctx.beginPath(); ctx.ellipse(2, 0, 6, 13, 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(16, 0, 6, 13, -0.35, 0, Math.PI * 2); ctx.fill();
       } else {
-        const dx = b.targetX - b.x;
-        const dy = b.targetY - b.y;
-        const dist = Math.hypot(dx, dy);
+        ctx.beginPath(); ctx.ellipse(5, -24, 5, 13, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(14, -24, 5, 13, 0.15, 0, Math.PI * 2); ctx.fill();
+      }
+      // 目＆ほっぺ
+      ctx.fillStyle = '#3b2f2f';
+      ctx.beginPath(); ctx.arc(16, -8, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff9ebb';
+      ctx.beginPath(); ctx.arc(18, -3, 3, 0, Math.PI * 2); ctx.fill();
+    }
 
-        if (dist < 18 || b.stateTimer <= 0) {
-          b.targetX = 88 + Math.random() * (width - 156);
-          b.targetY = 120 + Math.random() * (height - 175);
-          b.stateTimer = 1.8 + Math.random() * 2.0;
-        }
+    ctx.restore();
 
-        const moveSpeed = (allowPoop ? 75 : 42) + Math.min(45, elapsedTime * 0.6);
-        if (dist > 1) {
-          b.vx = (dx / dist) * moveSpeed;
-          b.vy = (dy / dist) * moveSpeed;
-          b.x += b.vx * dt;
-          b.y += b.vy * dt;
-          b.dir = b.vx >= 0 ? 1 : -1;
-        }
+    // 状態アイコン
+    if (b.state === 'sleep') {
+      ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#6366f1';
+      ctx.fillText('Zzz', b.x + 12, b.y - 22 - Math.sin(ambientTick * 3) * 4);
+    } else if (b.state === 'chewing') {
+      ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#dc2626';
+      ctx.fillText('ガジガジ!', b.x - 32, b.y - 38);
+    } else if (b.heartTimer > 0) {
+      ctx.font = '18px sans-serif';
+      ctx.fillText('💕', b.x - 8, b.y - 42);
+    }
+  }
 
-        b.hopPhase += dt * (allowPoop ? 10 : 6);
-        const s = Math.sin(b.hopPhase);
-        b.hopHeight = Math.abs(s) * (allowPoop ? 15 : 10);
-        b.squashY = 0.9 + Math.abs(s) * 0.2;
-        b.squashX = 1 / b.squashY;
+  function draw() {
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
 
-        if (allowPoop && b.chewCooldown <= 0 && !bunnies.some(other => other.state === 'chewing')) {
-          b.state = 'chewing';
-          b.chewCooldown = 18 + Math.random() * 8;
-        } else if (allowPoop && b.poopCooldown <= 0) {
-          b.state = 'pooping';
-          b.stateTimer = 0.58;
-        }
+    // 家具デコ
+    ctx.font = '32px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const f of FURNS) {
+      if (save.ownedFurns.includes(f.id)) {
+        ctx.fillText(f.icon, W * f.x, H * f.y);
       }
     }
 
-    /**
-     * ============================================================
-     *  描画ルーチン
-     * ============================================================
-     */
-    function drawRug() {
-      const rug = RUG_CATALOG.find(r => r.id === saveData.equippedRug) || RUG_CATALOG[0];
+    // 柱（ガジガジポイント）
+    const p = getPillarPos();
+    ctx.fillStyle = '#b07d52';
+    ctx.fillRect(p.x - 16, p.y - 70, 32, 140);
+    ctx.fillStyle = '#c89668';
+    ctx.fillRect(p.x - 12, p.y - 70, 10, 140);
+    ctx.strokeStyle = '#7a5230';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(p.x - 16, p.y - 70, 32, 140);
+
+    // 汚れ描画
+    for (const d of dirts) {
       ctx.save();
-      ctx.translate(width / 2, height * 0.54);
-      ctx.scale(1.38, 0.86);
-      const rugRadius = Math.min(width, height) * 0.28;
-
-      ctx.beginPath();
-      ctx.arc(0, 6, rugRadius + 4, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(92, 64, 51, 0.08)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, rugRadius, 0, Math.PI * 2);
-      ctx.fillStyle = rug.main;
-      ctx.fill();
-      ctx.lineWidth = 8;
-      ctx.strokeStyle = rug.border;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, rugRadius * 0.78, 0, Math.PI * 2);
-      ctx.fillStyle = rug.inner;
-      ctx.fill();
-
-      ctx.setLineDash([8, 8]);
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = rug.stitch;
-      ctx.beginPath();
-      ctx.arc(0, 0, rugRadius * 0.88, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      if (rug.pattern === 'dots') {
-        ctx.fillStyle = 'rgba(116, 198, 157, 0.45)';
-        for (let i = 0; i < 8; i++) {
-          const ang = (Math.PI * 2 * i) / 8;
-          ctx.beginPath();
-          ctx.arc(Math.cos(ang) * rugRadius * 0.52, Math.sin(ang) * rugRadius * 0.52, 7, 0, Math.PI * 2);
-          ctx.fill();
+      ctx.translate(d.x, d.y);
+      if (d.type === 'pee') {
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+        ctx.beginPath(); ctx.ellipse(0, 0, 26, 16, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.5; ctx.stroke();
+      } else if (d.type === 'ceco') {
+        ctx.fillStyle = '#4e342e';
+        for (let k = 0; k < 5; k++) {
+          ctx.beginPath(); ctx.arc(Math.cos(k * 1.25) * 6, Math.sin(k * 1.25) * 5, 5.5, 0, Math.PI * 2); ctx.fill();
         }
-      } else if (rug.pattern === 'sakura') {
-        ctx.fillStyle = 'rgba(255, 143, 171, 0.5)';
-        for (let i = 0; i < 6; i++) {
-          const ang = (Math.PI * 2 * i) / 6;
-          ctx.beginPath();
-          ctx.ellipse(Math.cos(ang) * rugRadius * 0.5, Math.sin(ang) * rugRadius * 0.5, 9, 5, ang, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (rug.pattern === 'stars') {
-        ctx.fillStyle = '#FFE066';
-        for (let i = 0; i < 7; i++) {
-          const ang = (Math.PI * 2 * i) / 7;
-          drawStar(ctx, Math.cos(ang) * rugRadius * 0.55, Math.sin(ang) * rugRadius * 0.55, 5, 9, 4);
-        }
-      }
-
-      ctx.restore();
-    }
-
-    function drawWoodenPillar() {
-      const p = getPillarPos();
-      const isBeingChewed = bunnies.some(b => b.state === 'chewing');
-      ctx.save();
-      ctx.translate(p.x, p.y);
-
-      // 影
-      ctx.fillStyle = 'rgba(92, 64, 51, 0.16)';
-      ctx.beginPath();
-      ctx.ellipse(2, 26, 20, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 柱本体
-      ctx.fillStyle = isBeingChewed ? '#E09F6D' : '#C68B59';
-      roundRect(ctx, -15, -36, 30, 62, 6);
-      ctx.fill();
-      ctx.strokeStyle = '#8C5A32';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // 木目ハイライト
-      ctx.strokeStyle = 'rgba(255, 240, 220, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-6, -28); ctx.lineTo(-6, 18);
-      ctx.moveTo(4, -22); ctx.lineTo(4, 14);
-      ctx.stroke();
-
-      // かじられ注意アイコン
-      if (isBeingChewed) {
-        ctx.font = 'bold 14px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('⚠️ガジガジ', 6, -44);
-      }
-
-      ctx.restore();
-    }
-
-    function drawRoomProps() {
-      // 左上：牧草入れ
-      ctx.save();
-      ctx.translate(18, 18);
-      ctx.fillStyle = '#D4A373';
-      roundRect(ctx, 0, 0, 82, 42, 12);
-      ctx.fill();
-      ctx.strokeStyle = '#A97C50';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.strokeStyle = '#74C69D';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
-        ctx.beginPath();
-        ctx.moveTo(14 + i * 11, 13);
-        ctx.lineTo(10 + i * 11 + (i % 2 ? 8 : -4), 31);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // 右上：お水入れ
-      ctx.save();
-      ctx.translate(width - 52, 40);
-      ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFE5EC';
-      ctx.fill();
-      ctx.strokeStyle = '#FFB3C6';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, 14, 0, Math.PI * 2);
-      ctx.fillStyle = '#A8DADC';
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(-4, -4, 4, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.fill();
-      ctx.restore();
-
-      // 木の柱（ガジガジ防止ポイント）
-      drawWoodenPillar();
-
-      // 購入・配置した家具
-      if (saveData.placedFurniture.includes('tulip')) {
-        ctx.save();
-        ctx.translate(38, height - 42);
-        ctx.fillStyle = '#D98A6C';
-        ctx.beginPath();
-        ctx.moveTo(-16, -6); ctx.lineTo(16, -6); ctx.lineTo(12, 22); ctx.lineTo(-12, 22);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#A86248'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.strokeStyle = '#52B788'; ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.moveTo(-5, -6); ctx.lineTo(-10, -28);
-        ctx.moveTo(5, -6); ctx.lineTo(10, -32);
-        ctx.stroke();
-        ctx.fillStyle = '#FF8FAB'; ctx.beginPath(); ctx.arc(-10, -30, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFD166'; ctx.beginPath(); ctx.arc(10, -34, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      if (saveData.placedFurniture.includes('house')) {
-        ctx.save();
-        ctx.translate(115, 16);
-        ctx.fillStyle = 'rgba(92,64,51,0.14)'; roundRect(ctx, 4, 4, 68, 52, 10); ctx.fill();
-        ctx.fillStyle = '#E6B89C'; roundRect(ctx, 0, 12, 68, 42, 8); ctx.fill();
-        ctx.strokeStyle = '#A97C50'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#F28482';
-        ctx.beginPath(); ctx.moveTo(-6, 16); ctx.lineTo(34, -4); ctx.lineTo(74, 16); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#6D4C41';
-        ctx.beginPath(); ctx.arc(34, 54, 15, Math.PI, 0); ctx.fill();
-        ctx.restore();
-      }
-
-      if (saveData.placedFurniture.includes('cushion')) {
-        ctx.save();
-        ctx.translate(width - 62, height - 42);
-        ctx.rotate(-0.2);
-        ctx.fillStyle = 'rgba(92,64,51,0.15)'; ctx.beginPath(); ctx.ellipse(0, 8, 30, 14, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FF9F68'; ctx.beginPath(); ctx.ellipse(0, 0, 30, 15, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#E06D3B'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#74C69D';
-        ctx.beginPath();
-        ctx.ellipse(-28, -4, 9, 5, -0.4, 0, Math.PI * 2);
-        ctx.ellipse(-28, 4, 9, 5, 0.4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      if (saveData.placedFurniture.includes('tower')) {
-        ctx.save();
-        ctx.translate(width - 155, 18);
-        ctx.fillStyle = '#FFFDF9'; roundRect(ctx, 0, 22, 66, 30, 8); ctx.fill();
-        ctx.strokeStyle = '#D4B59E'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#FFE5EC'; roundRect(ctx, 10, 4, 46, 22, 8); ctx.fill();
-        ctx.strokeStyle = '#FFB3C6'; ctx.stroke();
-        ctx.restore();
-      }
-
-      if (saveData.placedFurniture.includes('ball')) {
-        ctx.save();
-        ctx.translate(120, height - 38);
-        ctx.font = '26px sans-serif';
-        ctx.fillText('🧶', 0, 0);
-        ctx.restore();
-      }
-
-      if (saveData.placedFurniture.includes('tunnel')) {
-        ctx.save();
-        ctx.translate(width - 140, height - 42);
-        ctx.fillStyle = '#C99B72';
-        roundRect(ctx, 0, 0, 62, 28, 12);
-        ctx.fill();
-        ctx.strokeStyle = '#8C5A32'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#6D4C41';
-        ctx.beginPath(); ctx.ellipse(12, 14, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      if (saveData.placedFurniture.includes('dango')) {
-        ctx.save();
-        ctx.translate(width * 0.5, 28);
-        ctx.font = '26px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('🍡', 0, 0);
-        ctx.restore();
-      }
-    }
-
-    function drawPoop(p) {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.scale(p.scale, p.scale);
-      ctx.rotate(p.rotation);
-
-      // おしっこ（淡い黄色の水たまり）
-      if (p.isPee) {
-        const cleanRatio = 1 - p.hp / p.maxHp;
-        ctx.globalAlpha = Math.max(0.32, 0.85 - cleanRatio * 0.5);
-        ctx.fillStyle = '#FFF3A8';
-        ctx.strokeStyle = '#E8CC6B';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 22, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(-6, -4, 6, 3, -0.3, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.fill();
-
-        if (p.hp < p.maxHp) {
-          ctx.globalAlpha = 1;
-          ctx.rotate(-p.rotation);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-          ctx.fillRect(-16, -24, 32, 5);
-          ctx.fillStyle = '#48CAE4';
-          ctx.fillRect(-16, -24, 32 * cleanRatio, 5);
-        }
-        ctx.restore();
-        return;
-      }
-
-      // 盲腸便（ぶどう状のツヤツヤ便）
-      if (p.isCecotrope) {
-        const cleanRatio = 1 - p.hp / p.maxHp;
-        ctx.globalAlpha = Math.max(0.35, 1 - cleanRatio * 0.55);
-
-        ctx.beginPath();
-        ctx.ellipse(0, 7, 17, 9, 0, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(60, 42, 28, 0.2)';
-        ctx.fill();
-
-        [[-7, -3], [6, -3], [0, -7], [-5, 4], [5, 4], [0, 0]].forEach(([bx, by]) => {
-          ctx.beginPath();
-          ctx.arc(bx, by, 6.2, 0, Math.PI * 2);
-          const g = ctx.createRadialGradient(bx - 2, by - 2, 1, bx, by, 6.5);
-          g.addColorStop(0, '#7D5A44');
-          g.addColorStop(0.55, '#4A3121');
-          g.addColorStop(1, '#2E1D12');
-          ctx.fillStyle = g;
-          ctx.fill();
-          ctx.strokeStyle = '#24160D';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(bx - 2, by - 2, 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-          ctx.fill();
-        });
-
-        if (p.hp < p.maxHp) {
-          ctx.globalAlpha = 1;
-          ctx.rotate(-p.rotation);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-          ctx.fillRect(-14, -22, 28, 5);
-          ctx.fillStyle = '#52B788';
-          ctx.fillRect(-14, -22, 28 * cleanRatio, 5);
-        }
-        ctx.restore();
-        return;
-      }
-
-      // 通常のころころうんち＆黄金うんち
-      ctx.beginPath();
-      ctx.ellipse(0, p.radius * 0.55, p.radius * 0.85, p.radius * 0.42, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(92, 64, 51, 0.18)';
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
-      if (p.isGolden) {
-        const grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, p.radius);
-        grad.addColorStop(0, '#FFF6B8');
-        grad.addColorStop(0.5, '#FFD700');
-        grad.addColorStop(1, '#D49A00');
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.strokeStyle = '#B88200';
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.arc(-2, -3, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (d.type === 'hay') {
+        ctx.font = '24px sans-serif'; ctx.fillText('🌾', 0, 0);
+      } else if (d.type === 'gold') {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath(); ctx.arc(-3, -3, 3.5, 0, Math.PI * 2); ctx.fill();
       } else {
-        const grad = ctx.createRadialGradient(-3, -4, 2, 0, 0, p.radius);
-        grad.addColorStop(0, '#9E6E4E');
-        grad.addColorStop(0.65, '#6B4226');
-        grad.addColorStop(1, '#4E2E18');
-        ctx.fillStyle = grad;
-        ctx.fill();
-        ctx.strokeStyle = '#3E2312';
+        ctx.fillStyle = '#6d4c41';
+        ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8d6e63';
+        ctx.beginPath(); ctx.arc(-2.5, -2.5, 2.8, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.ellipse(-p.radius * 0.32, -p.radius * 0.32, p.radius * 0.28, p.radius * 0.18, -0.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-      ctx.fill();
-
-      if (p.isGolden) {
-        const sp = Math.sin(p.sparklePhase) * 3;
-        ctx.fillStyle = '#FFF9C4';
-        drawStar(ctx, Math.cos(p.sparklePhase * 0.6) * (p.radius + 6), Math.sin(p.sparklePhase * 0.6) * (p.radius + 6), 4, 6 + sp * 0.35, 2);
-      }
-
-      ctx.restore();
-    }
-
-    function drawBunny(b) {
-      const def = b.def;
-      ctx.save();
-      ctx.translate(b.x, b.y);
-
-      const shadowScale = Math.max(0.52, 1 - b.hopHeight / 46);
-      ctx.beginPath();
-      ctx.ellipse(0, 26, 26 * shadowScale, 10 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(92, 64, 51, 0.16)';
-      ctx.fill();
-
-      const wiggleX = (b.state === 'pooping' || b.state === 'chewing') ? Math.sin(b.wigglePhase) * 3.5 : 0;
-      ctx.translate(wiggleX, -b.hopHeight);
-      ctx.scale(b.dir * b.squashX, b.squashY);
-
-      ctx.beginPath();
-      ctx.arc(-26, 8, 9, 0, Math.PI * 2);
-      ctx.fillStyle = def.body; ctx.fill();
-      ctx.strokeStyle = def.outline; ctx.lineWidth = 2; ctx.stroke();
-
-      if (def.earType === 'up') {
-        ctx.save();
-        ctx.translate(-4, -22); ctx.rotate(-0.22);
-        drawUpEar(def.body, def.ear, def.outline);
-        ctx.restore();
-      }
-
-      ctx.beginPath();
-      ctx.ellipse(-4, 6, 24, 19, 0, 0, Math.PI * 2);
-      ctx.fillStyle = def.body; ctx.fill();
-      ctx.strokeStyle = def.outline; ctx.lineWidth = 2.5; ctx.stroke();
-
-      if (def.accessory === 'fluff') {
-        ctx.fillStyle = '#FFFFFF';
-        for (let i = 0; i < 4; i++) {
-          ctx.beginPath(); ctx.arc(8 + i * 3, 2 + i * 4, 7, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-
-      ctx.beginPath();
-      ctx.ellipse(14, -8, 19, 17, 0, 0, Math.PI * 2);
-      ctx.fillStyle = def.body; ctx.fill();
-      ctx.strokeStyle = def.outline; ctx.lineWidth = 2.5; ctx.stroke();
-
-      ctx.save();
-      if (def.earType === 'lop') {
-        ctx.translate(5, -18); ctx.rotate(0.55);
-        ctx.beginPath(); ctx.ellipse(-2, 14, 7, 17, 0, 0, Math.PI * 2);
-        ctx.fillStyle = def.ear; ctx.fill();
-        ctx.strokeStyle = def.outline; ctx.lineWidth = 2.2; ctx.stroke();
-      } else {
-        ctx.translate(10, -24); ctx.rotate(0.14);
-        drawUpEar(def.body, def.ear, def.outline);
+      // 複数回掃除のゲージ
+      if (d.maxHp > 1 && d.hp < d.maxHp) {
+        const w = 34, pct = d.hp / d.maxHp;
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-w / 2, -26, w, 5);
+        ctx.fillStyle = '#4ade80'; ctx.fillRect(-w / 2, -26, w * pct, 5);
       }
       ctx.restore();
-
-      if (def.accessory === 'sakura') {
-        ctx.fillStyle = '#FF8FAB';
-        ctx.beginPath(); ctx.ellipse(14, -22, 6, 4, -0.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFF3B0';
-        ctx.beginPath(); ctx.arc(14, -22, 2, 0, Math.PI * 2); ctx.fill();
-      } else if (def.accessory === 'leaf') {
-        ctx.fillStyle = '#52B788';
-        ctx.beginPath(); ctx.ellipse(14, -26, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill();
-      } else if (def.accessory === 'star') {
-        ctx.fillStyle = '#FFE066';
-        drawStar(ctx, 14, -26, 5, 7, 3);
-      }
-
-      ctx.beginPath();
-      ctx.ellipse(22, -2, 5, 3.2, 0, 0, Math.PI * 2);
-      ctx.fillStyle = def.cheek; ctx.fill();
-
-      ctx.strokeStyle = '#5C4033'; ctx.fillStyle = '#5C4033';
-      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-      if (b.state === 'pooping' || b.state === 'chewing') {
-        ctx.beginPath();
-        ctx.moveTo(16, -11); ctx.lineTo(22, -9); ctx.lineTo(16, -7);
-        ctx.stroke();
-      } else if (b.state === 'happy') {
-        ctx.beginPath(); ctx.arc(19, -9, 3.5, Math.PI, 0); ctx.stroke();
-      } else if (b.isBlinking) {
-        ctx.beginPath(); ctx.moveTo(16, -10); ctx.lineTo(22, -10); ctx.stroke();
-      } else {
-        ctx.beginPath(); ctx.arc(19, -10, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(20, -11, 1, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
-      }
-
-      ctx.beginPath();
-      ctx.arc(29, -6, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#FF99B4'; ctx.fill();
-
-      ctx.restore();
-
-      if (b.state === 'chewing') {
-        ctx.save();
-        ctx.font = 'bold 13px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#C94A6A';
-        ctx.fillText('ガジガジ! タップで止めて', b.x, b.y - 38);
-        ctx.restore();
-      } else if (b.state === 'pooping') {
-        ctx.save();
-        ctx.font = '16px sans-serif';
-        ctx.fillText('💦', b.x + b.dir * 26, b.y - 26);
-        ctx.restore();
-      } else if (b.heartTimer > 0) {
-        ctx.save();
-        ctx.font = '18px sans-serif';
-        ctx.fillText('💕', b.x, b.y - b.hopHeight - 40);
-        ctx.restore();
-      }
     }
 
-    function drawUpEar(bodyColor, innerColor, outlineColor) {
-      ctx.beginPath();
-      ctx.ellipse(0, -14, 7, 17, 0, 0, Math.PI * 2);
-      ctx.fillStyle = bodyColor; ctx.fill();
-      ctx.strokeStyle = outlineColor; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(0, -13, 3.5, 11, 0, 0, Math.PI * 2);
-      ctx.fillStyle = innerColor; ctx.fill();
+    // うさぎ
+    for (const b of bunnies) drawBunny(b);
+
+    // 軌跡
+    for (const t of trails) {
+      ctx.fillStyle = t.color;
+      ctx.globalAlpha = t.life / 0.28;
+      ctx.beginPath(); ctx.arc(t.x, t.y, 10 * (t.life / 0.28), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // パーティクル
+    for (const pt of particles) {
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 環境パーティクル（木漏れ日ホコリ）
+    ctx.fillStyle = save.equippedTheme === 'moon' ? 'rgba(255,244,150,0.45)' : 'rgba(255,255,255,0.45)';
+    for (const a of ambients) {
+      ctx.beginPath(); ctx.arc(a.x + Math.sin(a.a) * 6, a.y, a.r, 0, Math.PI * 2); ctx.fill();
     }
 
-    function drawItem(it) {
-      ctx.save();
-      const bobY = Math.sin(it.bobPhase) * 6;
-      ctx.translate(it.x, it.y + bobY);
-
-      ctx.beginPath();
-      ctx.arc(0, 0, 28 + Math.sin(it.bobPhase * 2) * 3, 0, Math.PI * 2);
-      ctx.fillStyle = it.type === 'carrot'
-        ? 'rgba(255, 180, 130, 0.35)'
-        : 'rgba(116, 198, 157, 0.35)';
-      ctx.fill();
-
-      ctx.font = '34px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(it.type === 'carrot' ? '🥕' : '🤖', 0, 2);
-
-      const ratio = Math.max(0, it.life / 8.5);
-      ctx.beginPath();
-      ctx.arc(0, 0, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-      ctx.strokeStyle = it.type === 'carrot' ? '#FF9F68' : '#52B788';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.restore();
+    // 時間帯オーバーレイ
+    const tod = save.tod === 'auto'
+      ? (timeLeft < 20 ? 'night' : timeLeft < 40 ? 'evening' : 'morning')
+      : save.tod;
+    if (tod === 'evening') {
+      ctx.fillStyle = 'rgba(255, 140, 60, 0.14)'; ctx.fillRect(0, 0, W, H);
+    } else if (tod === 'night') {
+      ctx.fillStyle = 'rgba(25, 35, 75, 0.24)'; ctx.fillRect(0, 0, W, H);
     }
 
-    function drawAtmosphereAndLighting() {
-      if (currentTimeProgress < 1.35) {
-        const sunAlpha = Math.max(0, 1 - currentTimeProgress * 0.7);
-        const sunColor = currentTimeProgress < 0.5
-          ? `rgba(255, 248, 220, ${0.22 * sunAlpha})`
-          : `rgba(255, 180, 110, ${0.28 * sunAlpha})`;
-        ctx.save();
-        ctx.fillStyle = sunColor;
-        ctx.beginPath();
-        ctx.moveTo(width * 0.12, 0); ctx.lineTo(width * 0.48, 0);
-        ctx.lineTo(width * 0.85, height); ctx.lineTo(width * 0.35, height);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
+    // フロートテキスト
+    ctx.font = '800 15px "M PLUS Rounded 1c", sans-serif';
+    for (const ft of floatTexts) {
+      ctx.globalAlpha = Math.min(1, ft.life * 1.6);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+  }
 
-      if (currentTimeProgress > 0.05) {
-        ctx.save();
-        if (currentTimeProgress <= 1) {
-          ctx.fillStyle = `rgba(255, 130, 60, ${currentTimeProgress * 0.18})`;
-          ctx.fillRect(0, 0, width, height);
-        } else {
-          const nightFactor = currentTimeProgress - 1;
-          ctx.fillStyle = `rgba(25, 28, 68, ${0.15 + nightFactor * 0.34})`;
-          ctx.fillRect(0, 0, width, height);
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
 
-          const lampGrad = ctx.createRadialGradient(width * 0.5, height * 0.5, 40, width * 0.5, height * 0.5, Math.min(width, height) * 0.65);
-          lampGrad.addColorStop(0, `rgba(255, 220, 145, ${0.28 * nightFactor})`);
-          lampGrad.addColorStop(1, 'rgba(255, 220, 145, 0)');
-          ctx.fillStyle = lampGrad;
-          ctx.fillRect(0, 0, width, height);
-        }
-        ctx.restore();
-      }
+  // ===== ショップ＆図鑑＆実績 UI =====
+  let activeTab = 'tools';
+  function renderShop() {
+    $('shopCoins').textContent = save.coins;
+    const box = $('shopContent');
+    box.innerHTML = '';
 
-      dustMotes.forEach((m, idx) => {
-        ctx.save();
-        ctx.globalAlpha = m.alpha * (currentTimeProgress > 1.3 ? 0.55 : 0.9);
-        if (saveData.equippedTheme === 'garden' && idx % 3 === 0) {
-          ctx.fillStyle = '#FFD1DC';
-          ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r * 1.4, m.r * 0.8, m.phase, 0, Math.PI * 2); ctx.fill();
-        } else {
-          ctx.fillStyle = currentTimeProgress > 1.3 ? '#FFF3B0' : '#FFFFFF';
-          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+    const makeCard = (icon, name, desc, btnText, btnCls, onClick) => {
+      const el = document.createElement('div');
+      el.className = 'bg-white/90 rounded-2xl p-2.5 flex flex-col justify-between items-center text-center border border-amber-200/80 shadow-sm';
+      el.innerHTML = `
+        <div class="text-3xl mb-1">${icon}</div>
+        <div class="text-xs font-extrabold text-amber-950">${name}</div>
+        <div class="text-[10px] text-amber-800/80 mb-2 leading-tight">${desc || ''}</div>
+        <button class="btn-pop w-full py-1.5 rounded-xl text-[11px] font-extrabold ${btnCls}">${btnText}</button>
+      `;
+      el.querySelector('button').onclick = onClick;
+      box.appendChild(el);
+    };
+
+    if (activeTab === 'tools') {
+      TOOLS.forEach(t => {
+        const owned = save.ownedTools.includes(t.id);
+        const eq = save.equippedTool === t.id;
+        makeCard(t.icon, t.name, t.desc,
+          eq ? 'そうび中' : owned ? 'つかう' : `🥕 ${t.cost}`,
+          eq ? 'bg-emerald-200 text-emerald-900' : owned ? 'bg-amber-200 text-amber-900' : 'bg-orange-400 text-white',
+          () => {
+            if (owned) { save.equippedTool = t.id; }
+            else if (save.coins >= t.cost) { save.coins -= t.cost; save.ownedTools.push(t.id); save.equippedTool = t.id; showToast(`${t.name}をゲット！`); }
+            else { showToast('🥕がたりないよ！'); return; }
+            persistSave(); updateTitleStats(); renderShop();
+          });
+      });
+    } else if (activeTab === 'themes') {
+      THEMES.forEach(t => {
+        const owned = save.ownedThemes.includes(t.id);
+        const eq = save.equippedTheme === t.id;
+        makeCard(t.icon, t.name, 'お部屋の床を着せ替え',
+          eq ? 'てきよう中' : owned ? 'えらぶ' : `🥕 ${t.cost}`,
+          eq ? 'bg-emerald-200 text-emerald-900' : owned ? 'bg-amber-200 text-amber-900' : 'bg-orange-400 text-white',
+          () => {
+            if (owned) { save.equippedTheme = t.id; }
+            else if (save.coins >= t.cost) { save.coins -= t.cost; save.ownedThemes.push(t.id); save.equippedTheme = t.id; showToast(`${t.name}にしたよ！`); }
+            else { showToast('🥕がたりないよ！'); return; }
+            rebuildFloorCache(); persistSave(); updateTitleStats(); renderShop();
+          });
+      });
+    } else if (activeTab === 'rugs') {
+      RUGS.forEach(r => {
+        const owned = save.ownedRugs.includes(r.id);
+        const eq = save.equippedRug === r.id;
+        makeCard(r.icon, r.name, '中央のラグを着せ替え',
+          eq ? 'しいてるよ' : owned ? 'しく' : `🥕 ${r.cost}`,
+          eq ? 'bg-emerald-200 text-emerald-900' : owned ? 'bg-amber-200 text-amber-900' : 'bg-orange-400 text-white',
+          () => {
+            if (owned) { save.equippedRug = r.id; }
+            else if (save.coins >= r.cost) { save.coins -= r.cost; save.ownedRugs.push(r.id); save.equippedRug = r.id; showToast(`${r.name}をしいたよ！`); }
+            else { showToast('🥕がたりないよ！'); return; }
+            rebuildFloorCache(); persistSave(); updateTitleStats(); renderShop();
+          });
+      });
+    } else if (activeTab === 'furns') {
+      FURNS.forEach(f => {
+        const owned = save.ownedFurns.includes(f.id);
+        makeCard(f.icon, f.name, 'お部屋にかざるデコ',
+          owned ? 'おいてるよ' : `🥕 ${f.cost}`,
+          owned ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-400 text-white',
+          () => {
+            if (owned) return;
+            if (save.coins >= f.cost) { save.coins -= f.cost; save.ownedFurns.push(f.id); showToast(`${f.name}をかざったよ！`); persistSave(); updateTitleStats(); renderShop(); }
+            else showToast('🥕がたりないよ！');
+          });
+      });
+    } else if (activeTab === 'bunnies') {
+      BUNNIES.forEach(b => {
+        const owned = save.ownedBunnies.includes(b.id);
+        makeCard('🐰', b.name, owned ? 'お部屋に遊びに来るよ♪' : 'お迎えしよう！',
+          owned ? 'お迎え済み' : `🥕 ${b.cost}`,
+          owned ? 'bg-pink-100 text-pink-700' : 'bg-rose-400 text-white',
+          () => {
+            if (owned) return;
+            if (save.coins >= b.cost) { save.coins -= b.cost; save.ownedBunnies.push(b.id); showToast(`${b.name}をお迎えしたよ！`); checkAchieves(); persistSave(); updateTitleStats(); renderShop(); }
+            else showToast('🥕がたりないよ！');
+          });
+      });
+    } else if (activeTab === 'achieves') {
+      ACHIEVES.forEach(a => {
+        const done = save.claimedAchieves.includes(a.id);
+        makeCard(done ? '🏆' : '🔒', a.name, a.desc,
+          done ? `たっせい済 (+${a.reward}🥕)` : `ほうしゅう +${a.reward}🥕`,
+          done ? 'bg-emerald-200 text-emerald-900' : 'bg-gray-200 text-gray-600',
+          () => {});
       });
     }
+  }
 
-    function drawSweepCursor() {
-      if (gameState !== 'playing' || !pointer.active) return;
-      const tool = getEquippedToolDef();
+  function updateTitleStats() {
+    $('titleCoins').textContent = save.coins;
+    $('titleBest').textContent = save.bestScore;
+  }
 
-      sweepTrails.forEach((t, idx) => {
-        ctx.save();
-        ctx.globalAlpha = t.life / 0.28;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, robotTimer > 0 ? 30 : 15 + tool.bonusRadius * 0.35, 0, Math.PI * 2);
-        if (t.color === 'rainbow') {
-          ctx.fillStyle = `hsl(${(idx * 45 + elapsedTime * 240) % 360}, 90%, 75%)`;
-        } else {
-          ctx.fillStyle = robotTimer > 0 ? '#95D5B2' : t.color;
-        }
-        ctx.fill();
-        ctx.restore();
-      });
+  // ===== ボタン接続 =====
+  $('startBtn').onclick = startGame;
+  $('retryBtn').onclick = startGame;
+  $('quitBtn').onclick = endGame;
+  $('backTitleBtn').onclick = () => {
+    resultModal.classList.add('hidden');
+    resultModal.classList.remove('flex');
+    titleScreen.classList.remove('hidden');
+    updateTitleStats();
+  };
+  $('muteBtn').onclick = () => {
+    muted = !muted;
+    $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  };
 
-      ctx.save();
-      ctx.translate(pointer.x, pointer.y);
-      const r = (robotTimer > 0 ? 88 : 38) + tool.bonusRadius;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.strokeStyle = robotTimer > 0 ? 'rgba(64, 145, 108, 0.55)' : 'rgba(255, 143, 171, 0.48)';
-      ctx.lineWidth = robotTimer > 0 ? 3 : 2;
-      ctx.setLineDash([6, 6]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+  $('modeChallengeBtn').onclick = () => {
+    save.mode = 'challenge'; persistSave();
+    $('modeChallengeBtn').className = 'btn-pop rounded-2xl py-2.5 text-sm font-extrabold bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 border-2 border-amber-500';
+    $('modeEndlessBtn').className = 'btn-pop rounded-2xl py-2.5 text-sm font-extrabold bg-white/80 text-amber-900 border-2 border-amber-200';
+  };
+  $('modeEndlessBtn').onclick = () => {
+    save.mode = 'endless'; persistSave();
+    $('modeEndlessBtn').className = 'btn-pop rounded-2xl py-2.5 text-sm font-extrabold bg-gradient-to-b from-amber-300 to-amber-400 text-amber-950 border-2 border-amber-500';
+    $('modeChallengeBtn').className = 'btn-pop rounded-2xl py-2.5 text-sm font-extrabold bg-white/80 text-amber-900 border-2 border-amber-200';
+  };
 
-      if (robotTimer > 0) {
-        ctx.rotate(elapsedTime * 6);
-        ctx.strokeStyle = 'rgba(116, 198, 157, 0.55)';
-        ctx.lineWidth = 3;
-        for (let i = 0; i < 3; i++) {
-          ctx.beginPath();
-          ctx.arc(0, 0, 56, (Math.PI * 2 * i) / 3, (Math.PI * 2 * i) / 3 + 0.9);
-          ctx.stroke();
-        }
-        ctx.rotate(-elapsedTime * 6);
-      }
+  document.querySelectorAll('.tod-btn').forEach(btn => {
+    btn.onclick = () => {
+      save.tod = btn.dataset.tod; persistSave();
+      document.querySelectorAll('.tod-btn').forEach(b => b.className = 'tod-btn px-2.5 py-1 rounded-full bg-white/80 text-amber-800');
+      btn.className = 'tod-btn px-2.5 py-1 rounded-full bg-amber-400 text-amber-950';
+    };
+  });
 
-      ctx.font = pointer.down ? '30px sans-serif' : '26px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(robotTimer > 0 ? '🤖' : tool.icon, 0, 0);
-      ctx.restore();
-    }
-
-    function drawParticles() {
-      particles.forEach(pt => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillStyle = pt.color;
-        if (pt.shape === 'star') drawStar(ctx, pt.x, pt.y, 5, pt.size, pt.size * 0.45);
-        else {
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size * 0.65, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      });
-    }
-
-    function drawFloatingTexts() {
-      floatingTexts.forEach(ft => {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-        ctx.font = `800 ${ft.size}px 'M PLUS Rounded 1c', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ctx.restore();
-      });
-    }
-
-    function drawStar(c, cx, cy, spikes, outerRadius, innerRadius) {
-      let rot = Math.PI / 2 * 3;
-      const step = Math.PI / spikes;
-      c.beginPath();
-      c.moveTo(cx, cy - outerRadius);
-      for (let i = 0; i < spikes; i++) {
-        c.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
-        rot += step;
-        c.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
-        rot += step;
-      }
-      c.lineTo(cx, cy - outerRadius);
-      c.closePath();
-      c.fill();
-    }
-
-    function roundRect(c, x, y, w, h, r) {
-      c.beginPath();
-      c.moveTo(x + r, y);
-      c.arcTo(x + w, y, x + w, y + h, r);
-      c.arcTo(x + w, y + h, x, y + h, r);
-      c.arcTo(x, y + h, x, y, r);
-      c.arcTo(x, y, x + w, y, r);
-      c.closePath();
-    }
-
-    function render() {
-      ctx.drawImage(bgCanvas, 0, 0);
-      drawRug();
-      drawRoomProps();
-      poops.forEach(drawPoop);
-      items.forEach(drawItem);
-      [...bunnies].sort((a, b) => a.y - b.y).forEach(drawBunny);
-      drawParticles();
-      drawFloatingTexts();
-      drawAtmosphereAndLighting();
-      drawSweepCursor();
-    }
-
-    function gameLoop(timestamp) {
-      if (!lastTimestamp) lastTimestamp = timestamp;
-      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
-      lastTimestamp = timestamp;
-      update(dt);
-      render();
-      animationFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    /**
-     * ============================================================
-     *  イベントリスナー
-     * ============================================================
-     */
-    function getCanvasCoords(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
-
-    canvas.addEventListener('pointerdown', (e) => {
-      initAudio();
-      const pos = getCanvasCoords(e.clientX, e.clientY);
-      pointer.x = pos.x; pointer.y = pos.y;
-      pointer.active = true; pointer.down = true;
-      performSweepAt(pos.x, pos.y);
+  const openShop = (tab) => {
+    activeTab = tab;
+    document.querySelectorAll('.shop-tab').forEach(b => {
+      b.className = b.dataset.tab === tab
+        ? 'shop-tab shrink-0 px-3 py-1.5 rounded-full bg-amber-400 text-amber-950'
+        : 'shop-tab shrink-0 px-3 py-1.5 rounded-full bg-white/80 text-amber-800';
     });
+    renderShop();
+    shopModal.classList.remove('hidden');
+    shopModal.classList.add('flex');
+  };
+  $('openShopBtn').onclick = () => openShop('tools');
+  $('openAchieveBtn').onclick = () => openShop('achieves');
+  $('closeShopBtn').onclick = () => { shopModal.classList.add('hidden'); shopModal.classList.remove('flex'); };
+  document.querySelectorAll('.shop-tab').forEach(btn => {
+    btn.onclick = () => openShop(btn.dataset.tab);
+  });
 
-    canvas.addEventListener('pointermove', (e) => {
-      const pos = getCanvasCoords(e.clientX, e.clientY);
-      pointer.x = pos.x; pointer.y = pos.y;
-      pointer.active = true;
-      if (pointer.down || robotTimer > 0) performSweepAt(pos.x, pos.y);
-    });
+  const getShareText = () =>
+    `🐰 うさぎのころころ大掃除！ Ver 2.2\nスコア: ${score}点（${$('resultRank').textContent}ランク）\nおそうじ: ${cleanedRun}個 / 最大コンボ: ${maxCombo}\n#うさぎのころころ大掃除 https://ainetfield.github.io/usagi-corocoro/`;
 
-    window.addEventListener('pointerup', () => { pointer.down = false; });
-    canvas.addEventListener('pointerleave', () => { pointer.active = false; pointer.down = false; });
+  $('copyShareBtn').onclick = () => {
+    const ta = document.createElement('textarea');
+    ta.value = getShareText();
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); $('copyMsg').textContent = 'コピーしました！'; }
+    catch { $('copyMsg').textContent = 'コピーできませんでした'; }
+    document.body.removeChild(ta);
+  };
+  $('xShareBtn').onclick = () => {
+    const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(getShareText());
+    window.open(url, '_blank', 'noopener');
+  };
 
-    modeChallengeBtn.addEventListener('click', () => {
-      gameMode = 'challenge';
-      modeChallengeBtn.classList.add('active');
-      modeEndlessBtn.classList.remove('active');
-    });
-
-    modeEndlessBtn.addEventListener('click', () => {
-      gameMode = 'endless';
-      modeEndlessBtn.classList.add('active');
-      modeChallengeBtn.classList.remove('active');
-    });
-
-    document.querySelectorAll('.time-btn').forEach(btn => {
-      if (btn.dataset.time === saveData.timePref) btn.classList.add('active');
-      else btn.classList.remove('active');
-      btn.addEventListener('click', () => {
-        saveData.timePref = btn.dataset.time;
-        persistSaveData();
-        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      });
-    });
-
-    openShopFromTitleBtn.addEventListener('click', openShop);
-    openShopFromResultBtn.addEventListener('click', openShop);
-    closeShopBtn.addEventListener('click', () => {
-      shopOverlay.classList.add('hidden');
-      refreshAllDisplays();
-    });
-
-    document.querySelectorAll('.shop-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        currentShopTab = tab.dataset.tab;
-        document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        renderShopItems();
-      });
-    });
-
-    startBtn.addEventListener('click', startGame);
-    retryBtn.addEventListener('click', startGame);
-    backToTitleBtn.addEventListener('click', backToTitle);
-    resetBtn.addEventListener('click', backToTitle);
-
-    soundToggleBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-    });
-
-    function buildShareText() {
-      const modeName = gameMode === 'challenge' ? '60秒チャレンジ' : 'エンドレス';
-      return `🐰うさぎのころころ大掃除！Ver 2.1（${modeName}）\nスコア: ${score.toLocaleString()}点（${lastResultRank}ランク：${lastResultTitle}）\nお掃除した数: ${cleanedCount}個 / 最大コンボ: ${maxCombo}\n累計お掃除: ${saveData.totalCleaned.toLocaleString()}個\n#うさぎのころころ大掃除`;
-    }
-
-    copyResultBtn.addEventListener('click', () => {
-      const text = buildShareText();
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-
-        shareToast.textContent = '📋 結果をクリップボードにコピーしました！';
-        shareToast.classList.remove('hidden');
-        clearTimeout(shareToastTimeout);
-        shareToastTimeout = setTimeout(() => shareToast.classList.add('hidden'), 2200);
-      } catch (e) {
-        shareToast.textContent = 'コピーできませんでした';
-        shareToast.classList.remove('hidden');
-      }
-    });
-
-    shareXBtn.addEventListener('click', () => {
-      const text = encodeURIComponent(buildShareText());
-      window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank', 'noopener,noreferrer');
-    });
-
-    window.addEventListener('load', () => {
-      resizeCanvas();
-      refreshAllDisplays();
-      const firstDef = pickRandomUnlockedBunnyDef([]);
-      bunnies = [createBunny(firstDef)];
-      animationFrameId = requestAnimationFrame(gameLoop);
-    });
-  </script>
+  // 初期化
+  window.onload = () => {
+    resizeCanvas();
+    bunnies = [createBunny(), createBunny(), createBunny()];
+    initAmbients();
+    updateTitleStats();
+    requestAnimationFrame(loop);
+  };
+})();
+</script>
 </body>
 </html>
